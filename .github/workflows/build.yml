@@ -39,6 +39,25 @@ jobs:
           gh release create latest CamDeck.apk --title "CamDeck for Android" \
             --notes "Download **CamDeck.apk** on your Android tablet and open it to install. Built from commit ${GITHUB_SHA::7}."
 
+      - name: Enable KVM for the test tablet
+        shell: bash
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the app on a test tablet (Android 11)
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_c
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/test-on-emulator.sh
+
       - name: Save result for Claude
         if: always()
         shell: bash
