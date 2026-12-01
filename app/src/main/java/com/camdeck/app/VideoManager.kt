@@ -56,7 +56,9 @@ class VideoManager(
             p.addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
                     if (player !== p) return
-                    val why = (error.cause?.message ?: error.errorCodeName).take(120)
+                    var c: Throwable? = error.cause; var deepest: Throwable = error
+                    while (c != null) { deepest = c; c = c.cause }
+                    val why = (error.errorCodeName + " · " + deepest.javaClass.simpleName + ": " + (deepest.message ?: "")).take(160)
                     main.post { if (player === p) next(why) }
                 }
                 override fun onRenderedFirstFrame() {
@@ -73,6 +75,8 @@ class VideoManager(
 
         fun next(why: String) {
             if (released) return
+            val a = attempts.getOrNull(idx)
+            if (a != null) onStatus(camId, "error", "${a.url} (${if (a.tcp) "TCP" else "UDP"}) → $why")
             idx++
             if (idx >= attempts.size) {
                 idx = 0

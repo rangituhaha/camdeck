@@ -109,6 +109,9 @@ html.native,html.native body{background:transparent}
 .native #feed,.native #sim{display:none}
 .vstat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;background:#000c;border:1px solid #fff3;border-radius:12px;padding:10px 14px;font-size:13px;color:#dfe6ee;pointer-events:none;display:none;word-break:break-all}
 .vstat b{display:block;font-size:14px;margin-bottom:4px;color:#fff;word-break:normal}
+.vstat{max-height:85%;overflow:hidden}
+.vstat ol{text-align:left;margin:8px 0 0;padding-left:18px;font-size:11px;color:#ffb4a3;line-height:1.35}
+.vstat ol li{margin:2px 0}
 .tile .vs{position:absolute;left:8px;top:28px;font-size:10px;color:#ffcc33;display:none}
 .tile .onmain{position:absolute;inset:0;display:none;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#14171c;letter-spacing:.5px}
 .native .tile.sel .onmain{display:grid}
@@ -207,6 +210,7 @@ const BASE = location.protocol.startsWith('http') ? '' : null;
 
 let DEMO = false, NATIVE = false;
 const VS = {};   // native video status per camera
+const VLOG = {}; // per-camera list of failed attempts (kept so it can be read/screenshotted)
 let cams = [];                 // [{id,name,color,preview}]
 let S = { activeId:null, cams:{} };
 let aiModes = [{id:0,label:'Headroom'},{id:1,label:'Standard'},{id:2,label:'Motion'}];
@@ -239,7 +243,11 @@ async function boot(){
     NATIVE = true; document.documentElement.classList.add('native');
     const j = JSON.parse(CamNative.getState());
     cams = j.cameras; S = {activeId:j.activeId, cams:j.cams}; aiModes = j.aiModes||aiModes;
-    window.camVideo = v => { VS[v.id] = v; render(); };
+    window.camVideo = v => {
+      if (v.status === 'error'){ (VLOG[v.id] = VLOG[v.id] || []).push(v.detail); if (VLOG[v.id].length > 12) VLOG[v.id].shift(); render(); return; }
+      if (v.status === 'playing') VLOG[v.id] = [];
+      VS[v.id] = v; render();
+    };
     window.camEvent = d => { if(d.cams) S.cams=d.cams; if(d.activeId) S.activeId=d.activeId; if(d.cameras){ cams=d.cameras; if(d.aiModes) aiModes=d.aiModes; buildUI(); } render(); };
     setConn(true); buildUI(); render(); loop();
     let crash = ''; try{ crash = CamNative.getCrash(); }catch(e){}
@@ -315,7 +323,12 @@ function render(){
     const v = VS[c.id], el = $('#vstat');
     if (!v) { el.style.display='block'; el.innerHTML='<b>Waiting for video…</b>Add this camera’s IP address in ⚙ settings.'; }
     else if (v.status==='playing') el.style.display='none';
-    else { el.style.display='block'; el.innerHTML = `<b>${v.status==='failed'?'No video yet':'Connecting to video…'}</b>${esc(v.detail)}`; }
+    else {
+      el.style.display='block';
+      const log = VLOG[c.id] || [];
+      el.innerHTML = `<b>${v.status==='failed'?'No video yet':'Connecting to video…'}</b>${esc(v.detail)}`
+        + (log.length ? `<ol>${log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol><div style="margin-top:6px;font-size:11px;color:#aab">Screenshot this and send it to Claude</div>` : '');
+    }
     document.querySelectorAll('.tile').forEach(t=>{ const vs=VS[t.dataset.id], e=t.querySelector('.vs'); if(e){ e.style.display = vs && vs.status!=='playing' ? 'block':'none'; e.textContent = vs && vs.status==='failed' ? 'no video' : 'connecting…'; } });
   }
   $('#hudCam').textContent = `${cams.indexOf(c)+1} · ${c.name}`;
