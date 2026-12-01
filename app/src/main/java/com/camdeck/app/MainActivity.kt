@@ -53,7 +53,6 @@ class MainActivity : Activity() {
         if (crashText.isNotEmpty()) { prefs.edit().remove("lastCrash").apply(); prefs.edit().putBoolean("video", false).apply() }
         safeMode = !prefs.getBoolean("video", true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        goFullscreen()
 
         val root = FrameLayout(this)
         root.setBackgroundColor(Color.parseColor("#0B0D10"))
@@ -63,6 +62,7 @@ class MainActivity : Activity() {
         web.setBackgroundColor(Color.TRANSPARENT)
         root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
+        goFullscreen()
 
         ctl = CamController(
             emit = { s -> runOnUiThread { web.evaluateJavascript("window.camEvent&&window.camEvent($s)", null) } },
@@ -116,7 +116,9 @@ class MainActivity : Activity() {
     }
 
     @Suppress("DEPRECATION")
-    private fun goFullscreen() {
+    private fun goFullscreen() { try { goFullscreenInner() } catch (_: Exception) { } }
+    @Suppress("DEPRECATION")
+    private fun goFullscreenInner() {
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
             window.insetsController?.let {
