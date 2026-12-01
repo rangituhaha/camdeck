@@ -28,7 +28,8 @@ class VideoManager(
     private val onWorkingUrl: (camId: String, url: String) -> Unit,
     private val preferred: (camId: String) -> String?
 ) {
-    private data class Attempt(val url: String, val tcp: Boolean)
+    private data class Attempt(val url: String, val tcp: Boolean, val vlcUa: Boolean = false)
+    private val VLC_UA = "LibVLC/3.0.20 (LIVE555 Streaming Media v2016.11.28)"
     private val main = Handler(Looper.getMainLooper())
 
     private inner class Feed(val camId: String, val key: String, val attempts: List<Attempt>, val view: TextureView) {
@@ -42,7 +43,8 @@ class VideoManager(
             if (released || attempts.isEmpty()) return
             val a = attempts[idx]
             playing = false
-            onStatus(camId, "trying", "Looking for video… ${a.url} (${if (a.tcp) "TCP" else "UDP"}) · ${idx + 1}/${attempts.size}")
+            if (idx == 0) { onStatus(camId, "reset", ""); if (!probed) { probed = true; probe() } }
+            onStatus(camId, "trying", "Looking for video… ${label(a)} · ${idx + 1}/${attempts.size}")
             try { player?.release() } catch (_: Exception) { }
             val p = ExoPlayer.Builder(ctx)
                 .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(300, 1500, 150, 150).build())
@@ -52,6 +54,7 @@ class VideoManager(
             p.setVideoTextureView(view)
             val f = RtspMediaSource.Factory().setTimeoutMs(5000)
             if (a.tcp) f.setForceUseRtpTcp(true)
+            if (a.vlcUa) f.setUserAgent(VLC_UA)
             p.setMediaSource(f.createMediaSource(MediaItem.fromUri(Uri.parse(a.url))))
             p.addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
@@ -70,13 +73,13 @@ class VideoManager(
             })
             p.playWhenReady = true
             p.prepare()
-            main.removeCallbacks(timeout); main.postDelayed(timeout, 9000)
+            main.removeCallbacks(timeout); main.postDelayed(timeout, 7000)
         }
 
         fun next(why: String) {
             if (released) return
             val a = attempts.getOrNull(idx)
-            if (a != null) onStatus(camId, "error", "${a.url} (${if (a.tcp) "TCP" else "UDP"}) → $why")
+            if (a != null) onStatus(camId, "error", "${label(a)} → $why")
             idx++
             if (idx >= attempts.size) {
                 idx = 0
@@ -89,6 +92,36 @@ class VideoManager(
             start()
         }
 
+        var probed = false
+        /** Ask the camera's RTSP server directly (like VLC does) and report its exact reply. */
+        fun probe() {
+            val hosts = attempts.mapNotNull { try { Uri.parse(it.url) } catch (e: Exception) { null } }.map { (it.host ?: "") to (if (it.port > 0) it.port else 554) }.distinct()
+            Thread {
+                for ((host, port) in hosts) for (path in listOf("stream1", "stream2", "live", "stream0")) for (auth in listOf(false, true)) {
+                    if (released) return@Thread
+                    val url = "rtsp://$host:$port/$path"
+                    val res = try {
+                        java.net.Socket().use { sk ->
+                            sk.connect(java.net.InetSocketAddress(host, port), 2500); sk.soTimeout = 2500
+                            val req = StringBuilder("DESCRIBE $url RTSP/1.0\r\nCSeq: 2\r\nAccept: application/sdp\r\nUser-Agent: $VLC_UA\r\n")
+                            if (auth) req.append("Authorization: Basic " + android.util.Base64.encodeToString("Admin:Admin".toByteArray(), android.util.Base64.NO_WRAP) + "\r\n")
+                            req.append("\r\n")
+                            sk.getOutputStream().write(req.toString().toByteArray())
+                            val buf = ByteArray(1500); val n = sk.getInputStream().read(buf)
+                            val txt = if (n > 0) String(buf, 0, n) else ""
+                            val lines = txt.split("\r\n")
+                            val first = lines.firstOrNull() ?: "(no reply)"
+                            val extra = lines.filter { it.startsWith("Server", true) || it.startsWith("WWW-Auth", true) }.joinToString(" · ")
+                            if (first.contains(" 200")) foundByProbe = if (auth) "rtsp://Admin:Admin@$host:$port/$path" else url
+                            "$first ${if (extra.isNotEmpty()) "· $extra" else ""}".take(140)
+                        }
+                    } catch (e: Exception) { "${e.javaClass.simpleName}: ${e.message}".take(100) }
+                    onStatus(camId, "error", "CHECK $url${if (auth) " +login" else ""} → $res")
+                    if (port != 554 && res.startsWith("ConnectException")) break
+                }
+            }.start()
+        }
+
         fun release() {
             released = true; main.removeCallbacks(timeout)
             try { player?.release() } catch (_: Exception) { }
@@ -97,6 +130,8 @@ class VideoManager(
     }
 
     private val feeds = HashMap<String, Feed>()
+    @Volatile private var foundByProbe: String? = null
+    private fun label(a: Attempt) = "${a.url.replace(Regex("//[^/@]+@"), "//login@")} (${if (a.tcp) "TCP" else "UDP"}${if (a.vlcUa) ", VLC-style" else ""})"
 
     private fun attemptsFor(c: CamCfg): List<Attempt> {
         val urls = LinkedHashSet<String>()
@@ -112,7 +147,12 @@ class VideoManager(
         }
         val out = ArrayList<Attempt>()
         for (u in urls) { out.add(Attempt(u, true)); out.add(Attempt(u, false)) }
-        return out
+        if (c.ip.isNotBlank()) {
+            // ways some cameras insist on: a VLC-style request, and the camera login in the address
+            for (u in listOf("rtsp://${c.ip}/stream1", "rtsp://${c.ip}/stream2")) { out.add(Attempt(u, true, true)); out.add(Attempt(u, false, true)) }
+            for (u in listOf("rtsp://Admin:Admin@${c.ip}/stream1", "rtsp://Admin:Admin@${c.ip}:554/live", "rtsp://${c.ip}/stream2", "rtsp://${c.ip}/stream0")) { out.add(Attempt(u, true)); out.add(Attempt(u, false)) }
+        }
+        return out.distinct()
     }
 
     fun load(cams: Collection<CamCfg>) {

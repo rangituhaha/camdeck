@@ -109,8 +109,8 @@ html.native,html.native body{background:transparent}
 .native #feed,.native #sim{display:none}
 .vstat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;background:#000c;border:1px solid #fff3;border-radius:12px;padding:10px 14px;font-size:13px;color:#dfe6ee;pointer-events:none;display:none;word-break:break-all}
 .vstat b{display:block;font-size:14px;margin-bottom:4px;color:#fff;word-break:normal}
-.vstat{max-height:85%;overflow:hidden}
-.vstat ol{text-align:left;margin:8px 0 0;padding-left:18px;font-size:11px;color:#ffb4a3;line-height:1.35}
+.vstat{max-height:92%;overflow:auto;pointer-events:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;width:86%}
+.vstat ol{text-align:left;margin:8px 0 0;padding-left:18px;font-size:10px;color:#ffb4a3;line-height:1.3}
 .vstat ol li{margin:2px 0}
 .tile .vs{position:absolute;left:8px;top:28px;font-size:10px;color:#ffcc33;display:none}
 .tile .onmain{position:absolute;inset:0;display:none;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#14171c;letter-spacing:.5px}
@@ -244,7 +244,8 @@ async function boot(){
     const j = JSON.parse(CamNative.getState());
     cams = j.cameras; S = {activeId:j.activeId, cams:j.cams}; aiModes = j.aiModes||aiModes;
     window.camVideo = v => {
-      if (v.status === 'error'){ (VLOG[v.id] = VLOG[v.id] || []).push(v.detail); if (VLOG[v.id].length > 12) VLOG[v.id].shift(); render(); return; }
+      if (v.status === 'reset'){ VLOG[v.id] = (VLOG[v.id]||[]).filter(l=>l.startsWith('CHECK')); return; }
+      if (v.status === 'error'){ const L = (VLOG[v.id] = VLOG[v.id] || []); L.push(v.detail); L.sort((a,b)=> (b.startsWith('CHECK')?1:0)-(a.startsWith('CHECK')?1:0)); if (L.length > 40) L.splice(8,1); render(); return; }
       if (v.status === 'playing') VLOG[v.id] = [];
       VS[v.id] = v; render();
     };
