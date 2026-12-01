@@ -30,9 +30,28 @@ class MainActivity : Activity() {
     private var boundNetwork: Network? = null
     private val prefs by lazy { getSharedPreferences("camdeck", Context.MODE_PRIVATE) }
 
+    private var safeMode = false
+    private var crashText = ""
+
+    private fun installCrashCatcher() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
+                val info = "CamDeck ${packageManager.getPackageInfo(packageName, 0).versionName} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\nThread: ${t.name}\n" + sw.toString().take(3500)
+                getSharedPreferences("camdeck", Context.MODE_PRIVATE).edit().putString("lastCrash", info).commit()
+            } catch (_: Throwable) { }
+            previous?.uncaughtException(t, e)
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        installCrashCatcher()
+        crashText = prefs.getString("lastCrash", "") ?: ""
+        if (crashText.isNotEmpty()) { prefs.edit().remove("lastCrash").apply(); prefs.edit().putBoolean("video", false).apply() }
+        safeMode = !prefs.getBoolean("video", true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         goFullscreen()
 
@@ -51,7 +70,7 @@ class MainActivity : Activity() {
         )
         video = VideoManager(this, videoLayer)
         ctl.load(loadConfig())
-        video.load(ctl.cams.values)
+        if (!safeMode) video.load(ctl.cams.values)
 
         WebView.setWebContentsDebuggingEnabled(true)
         with(web.settings) {
@@ -87,7 +106,7 @@ class MainActivity : Activity() {
                     if (boundNetwork == network) return
                     boundNetwork = network
                     cm.bindProcessToNetwork(network)
-                    runOnUiThread { ctl.load(ctl.cfg); video.releaseAll(); video.load(ctl.cams.values); ctl.broadcast(true) }
+                    runOnUiThread { try { ctl.load(ctl.cfg); if (!safeMode) { video.releaseAll(); video.load(ctl.cams.values) }; ctl.broadcast(true) } catch (_: Exception) { } }
                 }
                 override fun onLost(network: Network) {
                     if (boundNetwork == network) { boundNetwork = null; cm.bindProcessToNetwork(null) }
@@ -114,7 +133,7 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus) goFullscreen() }
     override fun onPause() { super.onPause(); video.pause() }
     override fun onResume() { super.onResume(); video.resume() }
-    override fun onDestroy() { video.releaseAll(); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { try { video.releaseAll(); web.destroy() } catch (_: Exception) { }; super.onDestroy() }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
@@ -124,15 +143,21 @@ class MainActivity : Activity() {
     }
 
     inner class Bridge {
-        @JavascriptInterface fun getState(): String = ctl.stateJson(true)
-        @JavascriptInterface fun getConfig(): String = ctl.cfg.toString()
+        @JavascriptInterface fun getState(): String = try { ctl.stateJson(true) } catch (e: Exception) { "{\"activeId\":\"\",\"cams\":{},\"cameras\":[]}" }
+        @JavascriptInterface fun getConfig(): String = try { ctl.cfg.toString() } catch (e: Exception) { "{}" }
+        @JavascriptInterface fun getCrash(): String = crashText
+        @JavascriptInterface fun videoEnabled(): Boolean = !safeMode
+        @JavascriptInterface fun setVideoEnabled(on: Boolean) {
+            prefs.edit().putBoolean("video", on).commit()
+            runOnUiThread { try { safeMode = !on; if (on) video.load(ctl.cams.values) else video.releaseAll() } catch (_: Exception) { } }
+        }
         @JavascriptInterface fun saveConfig(s: String) {
             val j = try { JSONObject(s) } catch (e: Exception) { return }
             prefs.edit().putString("config", j.toString()).apply()
-            runOnUiThread { ctl.load(j); video.load(ctl.cams.values); ctl.broadcast(true) }
+            runOnUiThread { try { ctl.load(j); if (!safeMode) video.load(ctl.cams.values); ctl.broadcast(true) } catch (_: Exception) { } }
         }
         @JavascriptInterface fun cmd(id: String, action: String, params: String): String =
             try { ctl.act(id, action, JSONObject(if (params.isBlank()) "{}" else params)) } catch (e: Exception) { "{\"error\":\"${e.javaClass.simpleName}\"}" }
-        @JavascriptInterface fun setVideoRects(s: String) { runOnUiThread { video.layout(s) } }
+        @JavascriptInterface fun setVideoRects(s: String) { runOnUiThread { try { video.layout(s) } catch (_: Exception) { } } }
     }
 }

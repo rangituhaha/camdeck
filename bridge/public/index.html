@@ -183,6 +183,8 @@ html.native,html.native body{background:transparent}
 <div class="drawer" id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center"><h3>Settings</h3><button id="closeDrawer">Close</button></div>
   <p id="modeInfo"></p>
+  <div id="crashBox" style="display:none;background:#3a1212;border:1px solid #ff5a5a;border-radius:12px;padding:12px;margin:10px 0"><b>CamDeck closed unexpectedly last time.</b><p>Please take a screenshot of this box and send it to Claude. Live video has been switched off to be safe — you can still control the cameras.</p><pre id="crashTxt" style="white-space:pre-wrap;font-size:10px;max-height:220px;overflow:auto;background:#0b0d10;padding:8px;border-radius:8px;-webkit-user-select:text;user-select:text"></pre></div>
+  <div id="videoSec" style="display:none"><h5>Live camera video</h5><p>Shows each camera's picture. If the app is slow or closes, turn this off — camera control still works.</p><button id="videoBtn"></button></div>
   <div id="camEditorSec" style="display:none"><h5>Your cameras</h5><p>Type each Tail 2's IP address (shown in the Obsbot Start app or the camera's Web UI). The video address is optional but needed for the live picture.</p><div id="camEditor"></div></div>
   <h5>Box calibration (per camera)</h5>
   <p>Makes “draw a box” land precisely. Zoom fully out first, then press Start and follow the prompts on the video.</p>
@@ -234,6 +236,8 @@ async function boot(){
     cams = j.cameras; S = {activeId:j.activeId, cams:j.cams}; aiModes = j.aiModes||aiModes;
     window.camEvent = d => { if(d.cams) S.cams=d.cams; if(d.activeId) S.activeId=d.activeId; if(d.cameras){ cams=d.cameras; if(d.aiModes) aiModes=d.aiModes; buildUI(); } render(); };
     setConn(true); buildUI(); render(); loop();
+    let crash = ''; try{ crash = CamNative.getCrash(); }catch(e){}
+    if (crash){ $('#crashTxt').textContent = crash; $('#crashBox').style.display=''; setTimeout(openDrawer, 300); return; }
     if (!cams.length || cams.every(c=>/^192\.168\.1\.10[1-9]$/.test(c.ip||''))) setTimeout(()=>{ openDrawer(); toast('Add your cameras to get started'); }, 400);
     return;
   }
@@ -508,7 +512,11 @@ function renderCamEditor(){
   $('#saveAdv').onclick = () => { try{ editCfg = JSON.parse($('#advJson').value); CamNative.saveConfig(JSON.stringify(editCfg)); toast('Settings saved'); renderCamEditor(); }catch(e){ toast('That text has a mistake in it — not saved'); } };
 }
 function openDrawer(){
-  if (NATIVE){ editCfg = JSON.parse(CamNative.getConfig()); renderCamEditor(); $('#modeInfo').innerHTML = 'Your tablet talks to the cameras directly. Make sure it is on the <b>same Wi-Fi</b> as the cameras.'; $('#drawer').classList.add('open'); return; }
+  if (NATIVE){ editCfg = JSON.parse(CamNative.getConfig()); renderCamEditor();
+    $('#videoSec').style.display='';
+    const vb = $('#videoBtn'), setVb = on => { vb.textContent = on ? 'Live video: ON (tap to turn off)' : 'Live video: OFF (tap to turn on)'; vb.classList.toggle('on', on); };
+    let von = true; try{ von = CamNative.videoEnabled(); }catch(e){} setVb(von);
+    vb.onclick = () => { von = !von; try{ CamNative.setVideoEnabled(von); }catch(e){} setVb(von); toast(von?'Live video on':'Live video off'); }; $('#modeInfo').innerHTML = 'Your tablet talks to the cameras directly. Make sure it is on the <b>same Wi-Fi</b> as the cameras.'; $('#drawer').classList.add('open'); return; }
   const host = DEMO ? 'http://YOUR-LAPTOP-IP:8080' : location.origin;
   $('#modeInfo').innerHTML = DEMO ? 'You are running the <b>demo</b> with simulated cameras. To drive real Tail 2s, run the CamDeck bridge on a laptop on the same network as the cameras and open its address on this device.' : `Connected to bridge at <b>${location.host}</b>. Open this same address on any phone/tablet — they all stay in sync.`;
   const rows = [

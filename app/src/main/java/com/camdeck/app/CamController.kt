@@ -74,6 +74,7 @@ class Visca(private val c: CamCfg, private val st: CamState) {
 
     fun send(vararg bytes: Int) {
         val p = ByteArray(bytes.size) { bytes[it].toByte() }
+        if (exec.isShutdown) return
         exec.execute {
             try {
                 val a = address() ?: return@execute
@@ -84,6 +85,7 @@ class Visca(private val c: CamCfg, private val st: CamState) {
     }
 
     fun sendRaw(p: ByteArray) {
+        if (exec.isShutdown) return
         exec.execute {
             try { val a = address() ?: return@execute; val f = frame(p, 0x0100); sock.send(DatagramPacket(f, f.size, a, c.viscaPort)) } catch (_: Exception) { }
         }
@@ -144,9 +146,9 @@ class Visca(private val c: CamCfg, private val st: CamState) {
 
 class CamController(private val emit: (String) -> Unit, private val persist: (JSONObject) -> Unit) {
     @Volatile var cfg: JSONObject = JSONObject()
-    val cams = LinkedHashMap<String, CamCfg>()
+    @Volatile var cams: Map<String, CamCfg> = emptyMap()
     private val states = ConcurrentHashMap<String, CamState>()
-    private val viscas = ConcurrentHashMap<String, Visca>()
+    @Volatile private var viscas: Map<String, Visca> = emptyMap()
     @Volatile var activeId = ""
     private val sched = Executors.newScheduledThreadPool(2)
     private val oscExec = Executors.newSingleThreadExecutor()
@@ -159,18 +161,22 @@ class CamController(private val emit: (String) -> Unit, private val persist: (JS
     }
 
     @Synchronized fun load(json: JSONObject) {
-        cfg = json
-        viscas.values.forEach { it.close() }; viscas.clear(); cams.clear()
-        try { oscSock.close() } catch (_: Exception) { }
-        oscSock = DatagramSocket()
+        val newCams = LinkedHashMap<String, CamCfg>()
+        val newViscas = HashMap<String, Visca>()
         val arr = json.optJSONArray("cameras") ?: JSONArray()
         for (i in 0 until arr.length()) {
-            val c = CamCfg(arr.getJSONObject(i)); if (c.id.isEmpty()) continue
-            cams[c.id] = c
+            val o = arr.optJSONObject(i) ?: continue
+            val c = CamCfg(o); if (c.id.isEmpty()) continue
+            newCams[c.id] = c
             val s = states.getOrPut(c.id) { CamState() }
-            viscas[c.id] = Visca(c, s)
+            try { newViscas[c.id] = Visca(c, s) } catch (_: Exception) { }
         }
-        if (activeId !in cams) activeId = cams.keys.firstOrNull() ?: ""
+        val oldViscas = viscas
+        val oldOsc = oscSock
+        try { oscSock = DatagramSocket() } catch (_: Exception) { }
+        cfg = json; cams = newCams; viscas = newViscas
+        if (activeId !in newCams) activeId = newCams.keys.firstOrNull() ?: ""
+        sched.schedule({ oldViscas.values.forEach { it.close() }; if (oldOsc !== oscSock) try { oldOsc.close() } catch (_: Exception) { } }, 2, TimeUnit.SECONDS)
     }
 
     private fun aiModes(): JSONArray = cfg.optJSONObject("osc")?.optJSONArray("aiModes")
@@ -206,7 +212,8 @@ class CamController(private val emit: (String) -> Unit, private val persist: (JS
     }
     private fun sendOsc(c: CamCfg, address: String, args: List<Any>) {
         val msg = oscMessage(address, args)
-        oscExec.execute { try { if (c.ip.isNotEmpty()) oscSock.send(DatagramPacket(msg, msg.size, InetAddress.getByName(c.ip), c.oscPort)) } catch (_: Exception) { } }
+        val sock = oscSock
+        oscExec.execute { try { if (c.ip.isNotEmpty()) sock.send(DatagramPacket(msg, msg.size, InetAddress.getByName(c.ip), c.oscPort)) } catch (_: Exception) { } }
     }
     private fun osc(c: CamCfg, key: String, vars: Map<String, Any> = emptyMap()): Boolean {
         val cmds = cfg.optJSONObject("osc")?.optJSONObject("commands") ?: return false
@@ -315,7 +322,8 @@ class CamController(private val emit: (String) -> Unit, private val persist: (JS
         }
     }
 
-    private fun watchdog() {
+    private fun watchdog() { try { watchdogInner() } catch (_: Exception) { } }
+    private fun watchdogInner() {
         val now = System.currentTimeMillis()
         for ((id, t) in lastPtz) if (now - t > 600) { lastPtz.remove(id); try { act(id, "stop", JSONObject()) } catch (_: Exception) { } }
     }

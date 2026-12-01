@@ -33,7 +33,7 @@ class VideoManager(private val ctx: Context, private val layer: FrameLayout) {
             val f = feeds[id]!!
             if (wanted[id]?.rtsp != f.url) { f.player.release(); layer.removeView(f.view); feeds.remove(id) }
         }
-        for (c in wanted.values) if (c.id !in feeds) feeds[c.id] = create(c.rtsp)
+        for (c in wanted.values) if (c.id !in feeds) try { feeds[c.id] = create(c.rtsp) } catch (_: Exception) { }
     }
 
     private fun create(url: String): Feed {
@@ -80,5 +80,5 @@ class VideoManager(private val ctx: Context, private val layer: FrameLayout) {
 
     fun pause() { feeds.values.forEach { it.player.pause() } }
     fun resume() { feeds.values.forEach { if (it.player.playbackState == Player.STATE_IDLE) it.player.prepare(); it.player.play() } }
-    fun releaseAll() { feeds.values.forEach { it.player.release(); layer.removeView(it.view) }; feeds.clear() }
+    fun releaseAll() { feeds.values.forEach { try { it.player.release() } catch (_: Exception) { }; layer.removeView(it.view) }; feeds.clear() }
 }
