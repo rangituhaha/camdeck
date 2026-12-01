@@ -32,7 +32,7 @@ class VideoManager(
     private val VLC_UA = "LibVLC/3.0.20 (LIVE555 Streaming Media v2016.11.28)"
     private val main = Handler(Looper.getMainLooper())
 
-    private inner class Feed(val camId: String, val key: String, val attempts: List<Attempt>, val view: TextureView) {
+    private inner class Feed(val camId: String, val key: String, val attempts: MutableList<Attempt>, val view: TextureView) {
         var player: ExoPlayer? = null
         var idx = 0
         var playing = false
@@ -43,7 +43,7 @@ class VideoManager(
             if (released || attempts.isEmpty()) return
             val a = attempts[idx]
             playing = false
-            if (idx == 0) { onStatus(camId, "reset", ""); if (!probed) { probed = true; probe() } }
+            if (idx == 0 && !jumped) { onStatus(camId, "reset", ""); if (!probed) { probed = true; probe() } }
             onStatus(camId, "trying", "Looking for video… ${label(a)} · ${idx + 1}/${attempts.size}")
             try { player?.release() } catch (_: Exception) { }
             val p = ExoPlayer.Builder(ctx)
@@ -86,7 +86,7 @@ class VideoManager(
                 onStatus(camId, "failed", "No video yet (last error: $why). Check RTSP Mode is ON in Obsbot Start → More → Output. Retrying…")
                 try { player?.release() } catch (_: Exception) { }
                 player = null
-                main.postDelayed({ if (!released) start() }, 6000)
+                main.postDelayed({ if (!released) { probed = false; jumped = false; start() } }, 20000)
                 return
             }
             start()
@@ -112,7 +112,10 @@ class VideoManager(
                             val lines = txt.split("\r\n")
                             val first = lines.firstOrNull() ?: "(no reply)"
                             val extra = lines.filter { it.startsWith("Server", true) || it.startsWith("WWW-Auth", true) }.joinToString(" · ")
-                            if (first.contains(" 200")) foundByProbe = if (auth) "rtsp://Admin:Admin@$host:$port/$path" else url
+                            if (first.contains(" 200")) {
+                                val good = if (auth) "rtsp://Admin:Admin@$host:$port/$path" else url
+                                main.post { jumpTo(good) }
+                            }
                             "$first ${if (extra.isNotEmpty()) "· $extra" else ""}".take(140)
                         }
                     } catch (e: Exception) { "${e.javaClass.simpleName}: ${e.message}".take(100) }
@@ -120,6 +123,17 @@ class VideoManager(
                     if (port != 554 && res.startsWith("ConnectException")) break
                 }
             }.start()
+        }
+
+        var jumped = false
+        /** The direct check found an address the camera accepts: try it right now (TCP, then UDP). */
+        fun jumpTo(url: String) {
+            if (released || playing || jumped) return
+            jumped = true
+            attempts.removeAll { it.url == url && !it.vlcUa }
+            attempts.add(0, Attempt(url, false)); attempts.add(0, Attempt(url, true))
+            onStatus(camId, "error", "CHECK found working address → $url (trying it now)")
+            idx = 0; start()
         }
 
         fun release() {
@@ -139,6 +153,7 @@ class VideoManager(
         val r = c.rtsp.trim()
         if (r.startsWith("rtsp://", true)) urls.add(r) else if (r.isNotBlank()) urls.add("rtsp://" + r.removePrefix("//"))
         if (c.ip.isNotBlank()) {
+            urls.add("rtsp://${c.ip}/stream2")
             urls.add("rtsp://${c.ip}:8554/live")
             urls.add("rtsp://${c.ip}/stream1")
             urls.add("rtsp://${c.ip}:554/live")
@@ -166,7 +181,7 @@ class VideoManager(
             val view = TextureView(ctx)
             view.visibility = View.INVISIBLE
             layer.addView(view, FrameLayout.LayoutParams(16, 9))
-            val f = Feed(c.id, "${c.ip}|${c.rtsp}", attemptsFor(c), view)
+            val f = Feed(c.id, "${c.ip}|${c.rtsp}", attemptsFor(c).toMutableList(), view)
             feeds[c.id] = f
             f.start()
         } catch (_: Exception) { }
