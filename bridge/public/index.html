@@ -118,7 +118,7 @@ html.native,html.native body{background:transparent}
 @media (max-width: 900px){
   .main{grid-template-columns:1fr;overflow:auto}
   .stage{max-width:100%}
-  .stagewrap{flex:none;container-type:normal}
+  .stagewrap{flex:none;container-type:normal;min-height:56vw}
   .stage{width:100%}
   .right{overflow:visible}
   .tile{width:128px}
@@ -374,6 +374,16 @@ function pollPad(){
 // one control loop for every input source -> ~10 commands/sec max
 const moving = { pt:false, z:false };
 let lastSend = 0;
+// Older Android WebViews (before Chrome 88) don't know aspect-ratio or container units: size things in script.
+const OLD_CSS = !(window.CSS && CSS.supports && CSS.supports('aspect-ratio','1/1') && CSS.supports('width','1cqw'));
+function fixSizes(){
+  if (!OLD_CSS) return;
+  const wrap = $('.stagewrap'), st = $('#stage');
+  if (wrap && st){ const W = wrap.clientWidth, H = wrap.clientHeight || W*9/16; let w = W, h = W*9/16; if (h > H && H > 50){ h = H; w = H*16/9; } st.style.width = w+'px'; st.style.height = h+'px'; }
+  document.querySelectorAll('.tile').forEach(t => { t.style.height = (t.clientWidth*9/16)+'px'; });
+  const j = $('#joy'); if (j) j.style.height = j.clientWidth+'px';
+  const k = $('#knob'); if (k && j){ const d=j.clientWidth*0.38; k.style.width=d+'px'; k.style.height=d+'px'; k.style.marginLeft=k.style.marginTop=(-d/2)+'px'; }
+}
 let lastRects = '';
 function reportRects(){
   if (!NATIVE) return;
@@ -389,6 +399,7 @@ function reportRects(){
 }
 function loop(t){
   requestAnimationFrame(loop);
+  fixSizes();
   reportRects();
   pollPad();
   if (DEMO) Sim.frame(t||0);
