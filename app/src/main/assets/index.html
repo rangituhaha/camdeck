@@ -236,7 +236,7 @@ async function selectCam(id){
   if (NATIVE) { try{ CamNative.cmd('', 'select', JSON.stringify({id})); }catch(e){} }
   else if (!DEMO) fetch(`/api/select/${id}`).catch(()=>{});
 }
-function setConn(ok){ $('#connDot').classList.toggle('live',ok); $('#connTxt').textContent = NATIVE ? 'app' : DEMO ? 'demo' : ok ? 'connected' : 'offline'; }
+function setConn(ok){ $('#connDot').classList.toggle('live',ok); $('#connTxt').textContent = NATIVE ? ('app ' + (()=>{ try{ return 'v'+CamNative.version(); }catch(e){ return ''; } })()) : DEMO ? 'demo' : ok ? 'connected' : 'offline'; }
 
 async function boot(){
   if (window.CamNative){

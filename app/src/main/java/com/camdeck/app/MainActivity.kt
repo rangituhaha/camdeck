@@ -156,6 +156,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun getState(): String = try { ctl.stateJson(true) } catch (e: Exception) { "{\"activeId\":\"\",\"cams\":{},\"cameras\":[]}" }
         @JavascriptInterface fun getConfig(): String = try { ctl.cfg.toString() } catch (e: Exception) { "{}" }
         @JavascriptInterface fun getCrash(): String = crashText
+        @JavascriptInterface fun version(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
         @JavascriptInterface fun videoEnabled(): Boolean = !safeMode
         @JavascriptInterface fun setVideoEnabled(on: Boolean) {
             prefs.edit().putBoolean("video", on).commit()
