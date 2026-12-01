@@ -313,9 +313,9 @@ function render(){
   });
   if (NATIVE){
     const v = VS[c.id], el = $('#vstat');
-    if (!v) { el.style.display=''; el.innerHTML='<b>Waiting for video…</b>Add this camera’s IP address in ⚙ settings.'; }
+    if (!v) { el.style.display='block'; el.innerHTML='<b>Waiting for video…</b>Add this camera’s IP address in ⚙ settings.'; }
     else if (v.status==='playing') el.style.display='none';
-    else { el.style.display=''; el.innerHTML = `<b>${v.status==='failed'?'No video yet':'Connecting to video…'}</b>${esc(v.detail)}`; }
+    else { el.style.display='block'; el.innerHTML = `<b>${v.status==='failed'?'No video yet':'Connecting to video…'}</b>${esc(v.detail)}`; }
     document.querySelectorAll('.tile').forEach(t=>{ const vs=VS[t.dataset.id], e=t.querySelector('.vs'); if(e){ e.style.display = vs && vs.status!=='playing' ? 'block':'none'; e.textContent = vs && vs.status==='failed' ? 'no video' : 'connecting…'; } });
   }
   $('#hudCam').textContent = `${cams.indexOf(c)+1} · ${c.name}`;
