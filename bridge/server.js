@@ -94,7 +94,7 @@ class Visca {
   }
   // ---- commands
   drive(pan, tilt) { // pan/tilt in -1..1
-    const curve = v => Math.sign(v) * Math.pow(Math.abs(v), 1.6);
+    const curve = v => Math.sign(v) * Math.pow(Math.abs(v), 1.25);
     const ps = clamp(Math.round(Math.abs(curve(pan)) * 0x18), 1, 0x18);
     const ts = clamp(Math.round(Math.abs(curve(tilt)) * 0x14), 1, 0x14);
     const dead = 0.06;

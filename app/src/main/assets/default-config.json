@@ -101,7 +101,7 @@
         "framing": "sony"
       },
       "oscPort": 9000,
-      "rtsp": "rtsp://192.168.1.101:554/live",
+      "rtsp": "rtsp://192.168.1.101:8554/live",
       "zoomMax": 16384,
       "maxMagnification": 5,
       "wideHFov": 85,
@@ -121,7 +121,7 @@
         "framing": "sony"
       },
       "oscPort": 9000,
-      "rtsp": "rtsp://192.168.1.102:554/live",
+      "rtsp": "rtsp://192.168.1.102:8554/live",
       "zoomMax": 16384,
       "maxMagnification": 5,
       "wideHFov": 85,
@@ -141,7 +141,7 @@
         "framing": "sony"
       },
       "oscPort": 9000,
-      "rtsp": "rtsp://192.168.1.103:554/live",
+      "rtsp": "rtsp://192.168.1.103:8554/live",
       "zoomMax": 16384,
       "maxMagnification": 5,
       "wideHFov": 85,

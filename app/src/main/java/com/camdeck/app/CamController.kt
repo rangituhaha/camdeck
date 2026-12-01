@@ -117,7 +117,7 @@ class Visca(private val c: CamCfg, private val st: CamState) {
     private fun nib4(v0: Int): IntArray { val v = v0 and 0xFFFF; return intArrayOf((v shr 12) and 15, (v shr 8) and 15, (v shr 4) and 15, v and 15) }
 
     fun drive(pan: Double, tilt: Double) {
-        fun curve(v: Double) = sign(v) * abs(v).pow(1.6)
+        fun curve(v: Double) = sign(v) * abs(v).pow(1.25)
         val ps = clampI((abs(curve(pan)) * 0x18).roundToInt(), 1, 0x18)
         val ts = clampI((abs(curve(tilt)) * 0x14).roundToInt(), 1, 0x14)
         val dead = 0.06

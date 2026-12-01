@@ -402,18 +402,25 @@ function loop(t){
   fixSizes();
   reportRects();
   pollPad();
-  if (DEMO) Sim.frame(t||0);
-  if ((t||0) - lastSend < 100) return; lastSend = t||0;
+  if (DEMO) { Sim.frame(t||0); S.cams = Sim.state(); render(); }
+  controlTick(t||0, false);
+}
+let lastSig = '';
+function controlTick(now, force){
   const sp = $('#speed').value/100;
   const x = clamp(input.joy.x + input.key.x + input.pad.x, -1, 1)*sp;
   const y = clamp(input.joy.y + input.key.y + input.pad.y, -1, 1)*sp;
   const z = clamp(input.rock + input.key.z + input.pad.z, -1, 1);
   const id = S.activeId;
+  const sig = [x.toFixed(2),y.toFixed(2),z.toFixed(2),id].join();
+  const changed = sig !== lastSig;
+  if (!force && !changed && now - lastSend < 250) return;   // repeat as keep-alive only
+  if (!force && changed && now - lastSend < 40) return;     // cap ~25 msgs/sec
+  lastSig = sig; lastSend = now;
   if (Math.abs(x)>0.02 || Math.abs(y)>0.02){ api(id,'ptz',{pan:+x.toFixed(3),tilt:+y.toFixed(3)}); moving.pt=true; }
   else if (moving.pt){ api(id,'stop'); moving.pt=false; }
   if (Math.abs(z)>0.05){ api(id,'zoom',{dir:+z.toFixed(2)}); moving.z=true; }
   else if (moving.z){ api(id,'zoom',{dir:0}); moving.z=false; }
-  if (DEMO) { S.cams = Sim.state(); render(); }
 }
 
 // ================================================================= draw-a-box overlay
