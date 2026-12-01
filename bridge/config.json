@@ -1,0 +1,82 @@
+{
+  "port": 8080,
+  "box": {
+    "fill": 0.55,
+    "settleMs": 900,
+    "lockAfterFrame": true
+  },
+  "osc": {
+    "commands": {
+      "trackOn":   { "address": "/OBSBOT/WebCam/Tiny/SetTrackingMode", "args": [1] },
+      "trackOff":  { "address": "/OBSBOT/WebCam/Tiny/SetTrackingMode", "args": [0] },
+      "lockOn":    { "address": "/OBSBOT/WebCam/Tiny/ToggleAILock",    "args": [1] },
+      "lockOff":   { "address": "/OBSBOT/WebCam/Tiny/ToggleAILock",    "args": [0] },
+      "aiMode":    { "address": "/OBSBOT/WebCam/Tiny/SetAiMode",       "args": ["$mode"] },
+      "zoomTo":    { "address": "/OBSBOT/WebCam/General/SetZoom",      "args": ["$zoom100"] },
+      "home":      { "address": "/OBSBOT/WebCam/General/ResetGimbal",  "args": [0] },
+      "panLeft":   { "address": "/OBSBOT/WebCam/General/SetGimbalLeft",  "args": ["$speed100"] },
+      "panRight":  { "address": "/OBSBOT/WebCam/General/SetGimbalRight", "args": ["$speed100"] },
+      "tiltUp":    { "address": "/OBSBOT/WebCam/General/SetGimbalUp",    "args": ["$speed100"] },
+      "tiltDown":  { "address": "/OBSBOT/WebCam/General/SetGimbalDown",  "args": ["$speed100"] },
+      "selectTargetRect": null
+    },
+    "aiModes": [
+      { "id": 0, "label": "Headroom" },
+      { "id": 1, "label": "Standard" },
+      { "id": 2, "label": "Motion" }
+    ]
+  },
+  "cameras": [
+    {
+      "id": "cam1",
+      "name": "Wide",
+      "color": "#ff5a36",
+      "ip": "192.168.1.101",
+      "ptzProtocol": "visca",
+      "visca": { "port": 52381, "framing": "sony" },
+      "oscPort": 9000,
+      "rtsp": "rtsp://192.168.1.101:554/live",
+      "zoomMax": 16384,
+      "maxMagnification": 5,
+      "wideHFov": 85,
+      "panUnitsPerDegree": 14.4,
+      "tiltUnitsPerDegree": 14.4,
+      "invertPan": false,
+      "invertTilt": false
+    },
+    {
+      "id": "cam2",
+      "name": "Stage L",
+      "color": "#2fb8ff",
+      "ip": "192.168.1.102",
+      "ptzProtocol": "visca",
+      "visca": { "port": 52381, "framing": "sony" },
+      "oscPort": 9000,
+      "rtsp": "rtsp://192.168.1.102:554/live",
+      "zoomMax": 16384,
+      "maxMagnification": 5,
+      "wideHFov": 85,
+      "panUnitsPerDegree": 14.4,
+      "tiltUnitsPerDegree": 14.4,
+      "invertPan": false,
+      "invertTilt": false
+    },
+    {
+      "id": "cam3",
+      "name": "Stage R",
+      "color": "#5ee07a",
+      "ip": "192.168.1.103",
+      "ptzProtocol": "visca",
+      "visca": { "port": 52381, "framing": "sony" },
+      "oscPort": 9000,
+      "rtsp": "rtsp://192.168.1.103:554/live",
+      "zoomMax": 16384,
+      "maxMagnification": 5,
+      "wideHFov": 85,
+      "panUnitsPerDegree": 14.4,
+      "tiltUnitsPerDegree": 14.4,
+      "invertPan": false,
+      "invertTilt": false
+    }
+  ]
+}

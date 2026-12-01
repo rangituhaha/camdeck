@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d10">
+<title>CamDeck</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --bg:#0b0d10; --panel:#14171c; --panel2:#1b1f26; --line:#262b34; --text:#e9edf2; --mute:#8a93a2;
+  --accent:#ff5a36; --ok:#3ef08a; --warn:#ffcc33; --r:14px;
+  --safe-l:env(safe-area-inset-left); --safe-r:env(safe-area-inset-right);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;touch-action:none}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.on{background:color-mix(in srgb,var(--accent) 22%,var(--panel2));border-color:var(--accent);color:#fff}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%;padding:10px calc(10px + var(--safe-r)) 10px calc(10px + var(--safe-l));gap:10px}
+
+/* ---------- camera strip */
+.strip{display:flex;gap:10px;align-items:stretch;min-width:0}
+.brand{display:flex;flex-direction:column;justify-content:center;padding:0 6px 0 2px;min-width:86px}
+.brand b{font-size:17px;letter-spacing:.5px}
+.brand b span{color:var(--accent)}
+.brand small{color:var(--mute);font-size:11px;display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.dot.live{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.cams{display:flex;gap:10px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tile{position:relative;flex:0 0 auto;width:168px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:2px solid transparent;cursor:pointer;padding:0;min-height:0}
+.tile.sel{border-color:var(--c)}
+.tile img,.tile canvas{width:100%;height:100%;object-fit:cover;display:block}
+.tile .lbl{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;background:linear-gradient(transparent,#000c);display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.tile .num{position:absolute;top:6px;left:6px;background:var(--c);color:#000;font-weight:800;font-size:12px;border-radius:6px;padding:1px 6px}
+.tile .tk{position:absolute;top:6px;right:6px;font-size:10px;font-weight:800;background:#000a;border-radius:6px;padding:2px 6px;color:var(--ok);display:none}
+.tile .tk.show{display:block}
+.tile.offline img{opacity:.3}
+.iconbtn{width:48px;padding:0;display:grid;place-items:center;font-size:20px;align-self:center;height:48px}
+
+/* ---------- main */
+.main{display:grid;grid-template-columns:1fr 270px;gap:10px;min-height:0}
+.left{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.stagewrap{flex:1;min-height:0;display:grid;place-items:center;background:#000;border-radius:var(--r);overflow:hidden;position:relative;container-type:size}
+.stage{position:relative;aspect-ratio:16/9;width:min(100cqw,100cqh*16/9)}
+.stage > img,.stage > canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#overlay{touch-action:none;cursor:crosshair}
+.hud{position:absolute;left:10px;top:10px;display:flex;gap:6px;pointer-events:none;flex-wrap:wrap}
+.pill{background:#000b;border:1px solid #fff2;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center}
+.pill.cam{border-color:var(--accent)}
+.pill.trk{color:var(--ok);border-color:#3ef08a66}
+.pill.demo{color:var(--warn);border-color:#ffcc3366}
+.hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#000b;border-radius:999px;padding:6px 14px;font-size:12px;color:#cfd6df;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+.zoombar{position:absolute;right:10px;top:10px;bottom:10px;width:6px;border-radius:3px;background:#fff2;pointer-events:none}
+.zoombar i{position:absolute;left:0;right:0;bottom:0;background:var(--accent);border-radius:3px}
+.zoombar b{position:absolute;right:12px;font-size:11px;white-space:nowrap;transform:translateY(50%);color:#fff;text-shadow:0 1px 2px #000}
+
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;min-height:38px;background:transparent;border-radius:8px;padding:0 9px}
+.seg button.on{background:var(--accent);color:#000;font-weight:700}
+.bar .big{font-weight:700;min-width:92px}
+.bar .grow{flex:1}
+.lbltxt{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin:0 2px 0 6px}
+
+/* ---------- right column */
+.right{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;scrollbar-width:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.card h4{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.ptz{display:grid;grid-template-columns:1fr 64px;gap:12px;align-items:center}
+.joy{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1f242c 0%,#15191f 70%);border:1px solid var(--line);touch-action:none}
+.joy::before,.joy::after{content:"";position:absolute;background:#ffffff10}
+.joy::before{left:50%;top:12%;bottom:12%;width:1px}
+.joy::after{top:50%;left:12%;right:12%;height:1px}
+.knob{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;margin:-19% 0 0 -19%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a525e,#262b33);border:2px solid var(--accent);box-shadow:0 6px 18px #0008;transition:transform .12s}
+.joy.drag .knob{transition:none}
+.rocker{position:relative;height:100%;min-height:180px;border-radius:32px;background:#15191f;border:1px solid var(--line);touch-action:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px 0;font-weight:800;color:var(--mute);font-size:12px}
+.rocker .rk{position:absolute;left:6px;right:6px;height:44px;top:50%;margin-top:-22px;border-radius:24px;background:linear-gradient(#3a414c,#272c34);border:2px solid var(--accent);transition:transform .15s}
+.rocker.drag .rk{transition:none}
+.speed{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--mute);font-size:12px}
+input[type=range]{flex:1;accent-color:var(--accent);height:30px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.presets button{min-height:54px;font-size:18px;font-weight:800;position:relative}
+.presets button.saved{animation:flash .9s}
+@keyframes flash{0%{background:var(--ok);color:#000}100%{background:var(--panel2)}}
+.small{font-size:11px;color:var(--mute);margin-top:8px}
+
+/* ---------- drawer */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s;z-index:20;padding:18px;overflow:auto;-webkit-user-select:text;user-select:text;touch-action:pan-y}
+.drawer.open{transform:none}
+.drawer h3{margin:0 0 6px}
+.drawer h5{margin:18px 0 6px;color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.8px}
+.drawer code{display:block;background:#0b0d10;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;margin:4px 0;word-break:break-all;color:#cde}
+.drawer p{color:#c3cad4;margin:6px 0}
+.drawer table{width:100%;border-collapse:collapse;font-size:12px}
+.drawer td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.drawer td:first-child{white-space:nowrap;color:#fff;font-weight:600}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);background:#000e;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;z-index:30;transition:transform .25s}
+.toast.show{transform:translate(-50%,0)}
+
+html.native,html.native body{background:transparent}
+.native .stagewrap,.native .tile{background:transparent}
+.native #feed,.native #sim{display:none}
+.tile .onmain{position:absolute;inset:0;display:none;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#14171c;letter-spacing:.5px}
+.native .tile.sel .onmain{display:grid}
+.cf{background:#0b0d10;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.cfh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cf label{display:block;font-size:12px;color:var(--mute);margin-top:8px}
+.cf input{display:block;width:100%;margin-top:4px;font:16px system-ui;color:#fff;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px}
+.cf input[type=color]{height:44px;padding:4px}
+#advJson{width:100%;font:12px ui-monospace,monospace;color:#cde;background:#0b0d10;border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}
+@media (max-width: 900px){
+  .main{grid-template-columns:1fr;overflow:auto}
+  .stage{max-width:100%}
+  .stagewrap{flex:none;container-type:normal}
+  .stage{width:100%}
+  .right{overflow:visible}
+  .tile{width:128px}
+  .brand{display:none}
+  .ptz{max-width:340px;margin:0 auto}
+  .hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="strip">
+    <div class="brand"><b>CAM<span>DECK</span></b><small><span class="dot" id="connDot"></span><span id="connTxt">…</span></small></div>
+    <div class="cams" id="cams"></div>
+    <button class="iconbtn" id="gpBtn" title="Game controller" style="display:none">🎮</button>
+    <button class="iconbtn" id="setBtn" title="Settings & Stream Deck URLs">⚙︎</button>
+  </div>
+
+  <div class="main">
+    <div class="left">
+      <div class="stagewrap">
+        <div class="stage" id="stage">
+          <img id="feed" alt="">
+          <canvas id="sim"></canvas>
+          <canvas id="overlay"></canvas>
+          <div class="hud"><span class="pill cam" id="hudCam">CAM</span><span class="pill trk" id="hudTrk" style="display:none">● TRACKING</span><span class="pill demo" id="hudDemo" style="display:none">DEMO — simulated cameras</span></div>
+          <div class="zoombar"><i id="zbFill"></i><b id="zbTxt"></b></div>
+          <div class="hint" id="hint">Drag a box around someone to frame &amp; track them · tap to centre · pinch to zoom</div>
+        </div>
+      </div>
+      <div class="bar">
+        <button class="big" id="trackBtn">◎ Track</button>
+        <button class="big" id="lockBtn">🔒 Lock</button>
+        <span class="lbltxt">Box</span>
+        <div class="seg" id="boxMode"><button data-v="track" class="on">Frame + Track</button><button data-v="frame">Frame only</button></div>
+        <span class="lbltxt">AI</span>
+        <div class="seg" id="aiSeg"></div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h4>Pan / Tilt <span>Zoom</span></h4>
+        <div class="ptz">
+          <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+          <div class="rocker" id="rocker"><span>T</span><div class="rk" id="rk"></div><span>W</span></div>
+        </div>
+        <div class="speed">Speed <input type="range" id="speed" min="10" max="100" value="60"><span id="speedTxt">60%</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button id="homeBtn">⌂ Home</button><button id="focusBtn">Auto-focus</button></div>
+      </div>
+      <div class="card">
+        <h4>Presets <span style="text-transform:none;letter-spacing:0">tap = go · hold = save</span></h4>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="card small" style="margin:0">
+        Keys: <b>1–9</b> camera · <b>arrows</b> pan/tilt · <b>+/−</b> zoom · <b>space</b> track · <b>L</b> lock · <b>H</b> home. Game controller: left stick moves, triggers zoom, bumpers switch camera, A track, B lock.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>Settings</h3><button id="closeDrawer">Close</button></div>
+  <p id="modeInfo"></p>
+  <div id="camEditorSec" style="display:none"><h5>Your cameras</h5><p>Type each Tail 2's IP address (shown in the Obsbot Start app or the camera's Web UI). The video address is optional but needed for the live picture.</p><div id="camEditor"></div></div>
+  <h5>Box calibration (per camera)</h5>
+  <p>Makes “draw a box” land precisely. Zoom fully out first, then press Start and follow the prompts on the video.</p>
+  <button id="calBtn">Start calibration for this camera</button>
+  <div id="companionSec"><h5>Stream Deck / Companion URLs</h5>
+  <p>In Bitfocus Companion add a <b>Generic HTTP</b> connection and use these as GET requests. <code style="display:inline;padding:1px 5px">active</code> means whichever camera is selected here, so one button set drives every camera.</p>
+  <table id="urls"></table></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const BASE = location.protocol.startsWith('http') ? '' : null;
+
+let DEMO = false, NATIVE = false;
+let cams = [];                 // [{id,name,color,preview}]
+let S = { activeId:null, cams:{} };
+let aiModes = [{id:0,label:'Headroom'},{id:1,label:'Standard'},{id:2,label:'Motion'}];
+let boxMode = 'track';
+const input = { joy:{x:0,y:0}, key:{x:0,y:0,z:0}, pad:{x:0,y:0,z:0}, rock:0 };
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1600); }
+const active = () => cams.find(c=>c.id===S.activeId) || cams[0];
+
+// ================================================================= transport
+async function api(camId, action, params={}){
+  if (NATIVE) { try{ return JSON.parse(CamNative.cmd(camId||'', action, JSON.stringify(params))||'{}'); }catch(e){ return {}; } }
+  if (DEMO) return Sim.act(camId, action, params);
+  try{
+    const r = await fetch(`/api/cam/${camId}/${action}`, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(params)});
+    return await r.json();
+  }catch(e){ setConn(false); }
+}
+async function selectCam(id){
+  const prev = S.activeId;
+  if (prev && prev!==id && (moving.pt||moving.z)) { api(prev,'stop'); api(prev,'zoom',{dir:0}); moving.pt=moving.z=false; }
+  S.activeId = id; render();
+  if (NATIVE) { try{ CamNative.cmd('', 'select', JSON.stringify({id})); }catch(e){} }
+  else if (!DEMO) fetch(`/api/select/${id}`).catch(()=>{});
+}
+function setConn(ok){ $('#connDot').classList.toggle('live',ok); $('#connTxt').textContent = NATIVE ? 'app' : DEMO ? 'demo' : ok ? 'connected' : 'offline'; }
+
+async function boot(){
+  if (window.CamNative){
+    NATIVE = true; document.documentElement.classList.add('native');
+    const j = JSON.parse(CamNative.getState());
+    cams = j.cameras; S = {activeId:j.activeId, cams:j.cams}; aiModes = j.aiModes||aiModes;
+    window.camEvent = d => { if(d.cams) S.cams=d.cams; if(d.activeId) S.activeId=d.activeId; if(d.cameras){ cams=d.cameras; if(d.aiModes) aiModes=d.aiModes; buildUI(); } render(); };
+    setConn(true); buildUI(); render(); loop();
+    if (!cams.length || cams.every(c=>/^192\.168\.1\.10[1-9]$/.test(c.ip||''))) setTimeout(()=>{ openDrawer(); toast('Add your cameras to get started'); }, 400);
+    return;
+  }
+  try{
+    if (BASE===null) throw 0;
+    const r = await fetch('/api/state'); if(!r.ok) throw 0;
+    const j = await r.json();
+    cams = j.cameras; S = {activeId:j.activeId, cams:j.cams}; aiModes = j.aiModes||aiModes;
+    setConn(true);
+    const es = new EventSource('/api/events');
+    es.addEventListener('state', e => { const d=JSON.parse(e.data); S.cams=d.cams; if(d.activeId!==S.activeId){ S.activeId=d.activeId; } render(); setConn(true); });
+    es.onerror = () => setConn(false);
+  }catch(e){
+    DEMO = true; Sim.init(); cams = Sim.cams.map(c=>({id:c.id,name:c.name,color:c.color,preview:true}));
+    S = { activeId: cams[0].id, cams: Sim.state() }; setConn(true);
+  }
+  buildUI(); render(); loop();
+}
+
+// ================================================================= UI build
+function buildUI(){
+  const wrap = $('#cams'); wrap.innerHTML='';
+  cams.forEach((c,i)=>{
+    const b = document.createElement('button'); b.className='tile'; b.style.setProperty('--c',c.color); b.dataset.id=c.id;
+    b.innerHTML = `${NATIVE?'<span class="onmain">ON MAIN</span>': DEMO?'<canvas width="240" height="135"></canvas>': c.preview?`<img src="/api/cam/${c.id}/preview" alt="">`:'<canvas></canvas>'}
+      <span class="num">${i+1}</span><span class="tk">TRK</span><div class="lbl"><span class="dot"></span>${c.name}</div>`;
+    b.onclick = () => selectCam(c.id);
+    wrap.appendChild(b);
+  });
+  const seg = $('#aiSeg'); seg.innerHTML='';
+  aiModes.forEach(m=>{ const b=document.createElement('button'); b.textContent=m.label; b.dataset.v=m.id; b.onclick=()=>{ api(S.activeId,'aimode',{mode:m.id}); S.cams[S.activeId].aiMode=m.id; render(); }; seg.appendChild(b); });
+  $('#boxMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ boxMode=b.dataset.v; $('#boxMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
+  const pr = $('#presets'); pr.innerHTML='';
+  for (let n=1;n<=9;n++){ const b=document.createElement('button'); b.textContent=n; holdButton(b, ()=>{ api(S.activeId,'recall',{n}); toast(`${active().name} → preset ${n}`); }, ()=>{ api(S.activeId,'save',{n}); b.classList.remove('saved'); void b.offsetWidth; b.classList.add('saved'); toast(`Saved preset ${n} on ${active().name}`); }); pr.appendChild(b); }
+  $('#trackBtn').onclick = ()=>{ const on=!S.cams[S.activeId].tracking; api(S.activeId,'track',{on}); if(DEMO) S.cams=Sim.state(); else { S.cams[S.activeId].tracking=on; if(!on) S.cams[S.activeId].lock=false; } render(); };
+  $('#lockBtn').onclick = ()=>{ const on=!S.cams[S.activeId].lock; api(S.activeId,'lock',{on}); if(DEMO) S.cams=Sim.state(); else { S.cams[S.activeId].lock=on; if(on) S.cams[S.activeId].tracking=true; } render(); };
+  $('#homeBtn').onclick = ()=>api(S.activeId,'home');
+  $('#focusBtn').onclick = ()=>{ api(S.activeId,'focus'); toast('Auto-focus'); };
+  $('#speed').oninput = e => $('#speedTxt').textContent = e.target.value+'%';
+  $('#setBtn').onclick = openDrawer; $('#closeDrawer').onclick = ()=>$('#drawer').classList.remove('open');
+  $('#calBtn').onclick = startCalibration;
+  setupJoystick(); setupRocker(); setupOverlay(); setupKeys();
+  $('#hudDemo').style.display = DEMO ? '' : 'none';
+  if (!DEMO) { $('#sim').style.display='none'; }
+  if (NATIVE) { $('#camEditorSec').style.display=''; $('#companionSec').style.display='none'; }
+  setTimeout(()=>$('#hint').style.opacity=0, 7000);
+}
+function holdButton(b, tap, hold){
+  let t, held;
+  b.addEventListener('pointerdown', ()=>{ held=false; t=setTimeout(()=>{held=true; hold();},650); });
+  b.addEventListener('pointerup', ()=>{ clearTimeout(t); if(!held) tap(); });
+  b.addEventListener('pointerleave', ()=>clearTimeout(t));
+  b.addEventListener('contextmenu', e=>e.preventDefault());
+}
+
+function render(){
+  const c = active(); if(!c) return;
+  const st = S.cams[c.id] || {};
+  document.documentElement.style.setProperty('--accent', c.color);
+  document.querySelectorAll('.tile').forEach(t=>{
+    const s = S.cams[t.dataset.id]||{};
+    t.classList.toggle('sel', t.dataset.id===c.id);
+    t.classList.toggle('offline', !DEMO && !s.online);
+    t.querySelector('.tk').classList.toggle('show', !!s.tracking);
+    t.querySelector('.tk').textContent = s.lock ? 'LOCK' : 'TRK';
+    t.querySelector('.lbl .dot').classList.toggle('live', DEMO || !!s.online);
+  });
+  $('#hudCam').textContent = `${cams.indexOf(c)+1} · ${c.name}`;
+  $('#hudTrk').style.display = st.tracking ? '' : 'none';
+  $('#hudTrk').textContent = st.lock ? '● TRACKING · LOCKED' : '● TRACKING';
+  $('#trackBtn').classList.toggle('on', !!st.tracking);
+  $('#lockBtn').classList.toggle('on', !!st.lock);
+  $('#aiSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.v===st.aiMode));
+  const z = st.zoom||0; $('#zbFill').style.height = (z*100)+'%'; $('#zbTxt').style.bottom=(z*100)+'%'; $('#zbTxt').textContent = (1+z*4).toFixed(1)+'×';
+  if (!DEMO && !NATIVE){ const f=$('#feed'); const want = c.preview ? `/api/cam/${c.id}/preview` : ''; if (f.dataset.src!==want){ f.dataset.src=want; f.src=want; } }
+}
+
+// ================================================================= controls
+function setupJoystick(){
+  const joy=$('#joy'), knob=$('#knob'); let id=null;
+  const move = e => { const r=joy.getBoundingClientRect(); let x=(e.clientX-r.left)/r.width*2-1, y=(e.clientY-r.top)/r.height*2-1; const m=Math.hypot(x,y); if(m>1){x/=m;y/=m;} input.joy={x,y:-y}; knob.style.transform=`translate(${x*r.width*0.33}px,${y*r.height*0.33}px)`; };
+  joy.addEventListener('pointerdown', e=>{ id=e.pointerId; joy.setPointerCapture(id); joy.classList.add('drag'); move(e); });
+  joy.addEventListener('pointermove', e=>{ if(e.pointerId===id) move(e); });
+  const end = e=>{ if(e.pointerId!==id) return; id=null; joy.classList.remove('drag'); input.joy={x:0,y:0}; knob.style.transform=''; };
+  joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+}
+function setupRocker(){
+  const r=$('#rocker'), k=$('#rk'); let id=null;
+  const move = e => { const b=r.getBoundingClientRect(); let y=clamp(((e.clientY-b.top)/b.height)*2-1,-1,1); input.rock=-y; k.style.transform=`translateY(${y*(b.height/2-30)}px)`; };
+  r.addEventListener('pointerdown', e=>{ id=e.pointerId; r.setPointerCapture(id); r.classList.add('drag'); move(e); });
+  r.addEventListener('pointermove', e=>{ if(e.pointerId===id) move(e); });
+  const end = e=>{ if(e.pointerId!==id) return; id=null; r.classList.remove('drag'); input.rock=0; k.style.transform=''; };
+  r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
+}
+const keys = new Set();
+function setupKeys(){
+  addEventListener('keydown', e=>{
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (/^[1-9]$/.test(e.key) && cams[+e.key-1]) return selectCam(cams[+e.key-1].id);
+    if (e.key===' ') { e.preventDefault(); return $('#trackBtn').click(); }
+    if (e.key==='l'||e.key==='L') return $('#lockBtn').click();
+    if (e.key==='h'||e.key==='H') return $('#homeBtn').click();
+    keys.add(e.key); updKeys(); if(e.key.startsWith('Arrow')) e.preventDefault();
+  });
+  addEventListener('keyup', e=>{ keys.delete(e.key); updKeys(); });
+  addEventListener('blur', ()=>{ keys.clear(); updKeys(); });
+}
+function updKeys(){
+  input.key.x = (keys.has('ArrowRight')||keys.has('d')) - (keys.has('ArrowLeft')||keys.has('a'));
+  input.key.y = (keys.has('ArrowUp')||keys.has('w')) - (keys.has('ArrowDown')||keys.has('s'));
+  input.key.z = (keys.has('=')||keys.has('+')||keys.has('e')) - (keys.has('-')||keys.has('q'));
+  if (input.key.x||input.key.y) { input.key.x*=0.7; input.key.y*=0.7; }
+}
+let padPrev = [];
+function pollPad(){
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  $('#gpBtn').style.display = pads.length ? '' : 'none';
+  const g = pads[0]; if(!g){ input.pad={x:0,y:0,z:0}; return; }
+  const dz = v => Math.abs(v)<0.14 ? 0 : v;
+  const btn = i => g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value>0.5);
+  const val = i => g.buttons[i] ? g.buttons[i].value : 0;
+  input.pad.x = dz(g.axes[0]||0); input.pad.y = -dz(g.axes[1]||0);
+  input.pad.z = dz(val(7) - val(6)) || -dz(g.axes[3]||0);
+  const edge = i => btn(i) && !padPrev[i];
+  const idx = cams.findIndex(c=>c.id===S.activeId);
+  if (edge(5)) selectCam(cams[(idx+1)%cams.length].id);
+  if (edge(4)) selectCam(cams[(idx+cams.length-1)%cams.length].id);
+  if (edge(0)) $('#trackBtn').click();
+  if (edge(1)) $('#lockBtn').click();
+  if (edge(3)) $('#homeBtn').click();
+  padPrev = g.buttons.map((b,i)=>btn(i));
+}
+
+// one control loop for every input source -> ~10 commands/sec max
+const moving = { pt:false, z:false };
+let lastSend = 0;
+let lastRects = '';
+function reportRects(){
+  if (!NATIVE) return;
+  const R = el => el.getBoundingClientRect();
+  const clip = (r, c) => { const x=Math.max(r.left,c.left), y=Math.max(r.top,c.top), x2=Math.min(r.right,c.right), y2=Math.min(r.bottom,c.bottom); return x2>x && y2>y ? {cx:x,cy:y,cw:x2-x,ch:y2-y} : null; };
+  const out = [];
+  const main = R($('.main')), st = R($('#stage')), mc = clip(st, main);
+  if (mc) out.push({id:S.activeId, x:st.left, y:st.top, w:st.width, h:st.height, ...mc});
+  const strip = R($('#cams'));
+  document.querySelectorAll('.tile').forEach(t => { if (t.dataset.id===S.activeId) return; const r=R(t), b=2; const rr={left:r.left+b,top:r.top+b,right:r.right-b,bottom:r.bottom-b,width:r.width-2*b,height:r.height-2*b}; const c=clip(rr, strip); if(c) out.push({id:t.dataset.id, x:rr.left, y:rr.top, w:rr.width, h:rr.height, ...c}); });
+  const s = JSON.stringify(out.map(o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k, typeof v==='number'? Math.round(v*10)/10 : v]))));
+  if (s !== lastRects){ lastRects = s; try{ CamNative.setVideoRects(s); }catch(e){} }
+}
+function loop(t){
+  requestAnimationFrame(loop);
+  reportRects();
+  pollPad();
+  if (DEMO) Sim.frame(t||0);
+  if ((t||0) - lastSend < 100) return; lastSend = t||0;
+  const sp = $('#speed').value/100;
+  const x = clamp(input.joy.x + input.key.x + input.pad.x, -1, 1)*sp;
+  const y = clamp(input.joy.y + input.key.y + input.pad.y, -1, 1)*sp;
+  const z = clamp(input.rock + input.key.z + input.pad.z, -1, 1);
+  const id = S.activeId;
+  if (Math.abs(x)>0.02 || Math.abs(y)>0.02){ api(id,'ptz',{pan:+x.toFixed(3),tilt:+y.toFixed(3)}); moving.pt=true; }
+  else if (moving.pt){ api(id,'stop'); moving.pt=false; }
+  if (Math.abs(z)>0.05){ api(id,'zoom',{dir:+z.toFixed(2)}); moving.z=true; }
+  else if (moving.z){ api(id,'zoom',{dir:0}); moving.z=false; }
+  if (DEMO) { S.cams = Sim.state(); render(); }
+}
+
+// ================================================================= draw-a-box overlay
+let flash = null;   // {box, t, label}
+let cal = null;     // calibration state
+function setupOverlay(){
+  const cv = $('#overlay'), ctx = cv.getContext('2d');
+  const pts = new Map(); let box=null, pinch=null;
+  const norm = e => { const r=cv.getBoundingClientRect(); return {x:clamp((e.clientX-r.left)/r.width,0,1), y:clamp((e.clientY-r.top)/r.height,0,1)}; };
+  cv.addEventListener('pointerdown', e=>{
+    cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, norm(e));
+    if (pts.size===1){ const p=norm(e); box={x0:p.x,y0:p.y,x1:p.x,y1:p.y}; }
+    if (pts.size===2){ box=null; const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y), z:(S.cams[S.activeId]||{}).zoom||0, last:0}; }
+  });
+  cv.addEventListener('pointermove', e=>{
+    if(!pts.has(e.pointerId)) return; pts.set(e.pointerId, norm(e));
+    if (pinch && pts.size>=2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); const z=clamp(pinch.z+Math.log2(d/pinch.d)*0.45,0,1); S.cams[S.activeId].zoom=z; if(performance.now()-pinch.last>120){ pinch.last=performance.now(); api(S.activeId,'zoomTo',{v:+z.toFixed(3)}); } render(); }
+    else if (box){ const p=norm(e); box.x1=p.x; box.y1=p.y; }
+  });
+  const up = e=>{
+    if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if (pinch){ if(pts.size===0){ api(S.activeId,'zoomTo',{v:+S.cams[S.activeId].zoom.toFixed(3)}); pinch=null; } return; }
+    if (!box) return;
+    const b = {x:Math.min(box.x0,box.x1), y:Math.min(box.y0,box.y1), w:Math.abs(box.x1-box.x0), h:Math.abs(box.y1-box.y0)}; box=null;
+    if (cal) return calStep(b);
+    if (b.w<0.03 && b.h<0.03){ // tap -> centre on point, no zoom, no tracking change
+      api(S.activeId,'box',{x:b.x+b.w/2,y:b.y+b.h/2,w:0,h:0,zoom:false,track:false});
+      flash={box:{x:b.x+b.w/2-0.03,y:b.y+b.h/2-0.03*16/9,w:0.06,h:0.06*16/9},t:performance.now(),label:'CENTRE'};
+      return;
+    }
+    const track = boxMode==='track';
+    api(S.activeId,'box',{...b, track, zoom:true});
+    flash={box:b,t:performance.now(),label: track?'LOCKING TARGET':'FRAMING'};
+    if (!DEMO && track){ setTimeout(()=>{ const s=S.cams[S.activeId]; s.tracking=true; s.lock=true; render(); }, 1100); }
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+  (function draw(){
+    requestAnimationFrame(draw);
+    const r = cv.getBoundingClientRect(), dpr=devicePixelRatio||1;
+    if (cv.width!==Math.round(r.width*dpr)){ cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); }
+    const W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H);
+    const col = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#ff5a36';
+    // rule-of-thirds guides, very faint
+    ctx.strokeStyle='#ffffff14'; ctx.lineWidth=1*dpr; ctx.beginPath();
+    for(const f of [1/3,2/3]){ ctx.moveTo(W*f,0); ctx.lineTo(W*f,H); ctx.moveTo(0,H*f); ctx.lineTo(W,H*f); } ctx.stroke();
+    // centre mark
+    ctx.strokeStyle='#ffffff55'; ctx.beginPath(); ctx.moveTo(W/2-10*dpr,H/2); ctx.lineTo(W/2+10*dpr,H/2); ctx.moveTo(W/2,H/2-10*dpr); ctx.lineTo(W/2,H/2+10*dpr); ctx.stroke();
+    if (box){ const b={x:Math.min(box.x0,box.x1)*W,y:Math.min(box.y0,box.y1)*H,w:Math.abs(box.x1-box.x0)*W,h:Math.abs(box.y1-box.y0)*H};
+      ctx.fillStyle=col+'22'; ctx.fillRect(b.x,b.y,b.w,b.h); brackets(ctx,b,col,dpr,1); }
+    if (flash){ const age=(performance.now()-flash.t)/1000; if(age>1.4) flash=null; else {
+      const b={x:flash.box.x*W,y:flash.box.y*H,w:flash.box.w*W,h:flash.box.h*H}; const a=age<1?1:1-(age-1)/0.4;
+      ctx.globalAlpha=a; brackets(ctx,b,col,dpr,1+Math.sin(age*18)*0.04); label(ctx,flash.label,b.x,b.y-6*dpr,col,dpr); ctx.globalAlpha=1; } }
+    if (DEMO) Sim.drawAI(ctx,W,H,dpr);
+    if (cal) { ctx.fillStyle='#000b'; ctx.fillRect(0,H-46*dpr,W,46*dpr); ctx.fillStyle='#fff'; ctx.font=`600 ${15*dpr}px system-ui`; ctx.textAlign='center'; ctx.fillText(cal.msg, W/2, H-18*dpr); ctx.textAlign='left'; }
+  })();
+}
+function brackets(ctx,b,col,dpr,s){
+  const L=Math.min(b.w,b.h)*0.28*s; ctx.strokeStyle=col; ctx.lineWidth=3*dpr; ctx.lineCap='round'; ctx.beginPath();
+  for (const [x,y,dx,dy] of [[b.x,b.y,1,1],[b.x+b.w,b.y,-1,1],[b.x,b.y+b.h,1,-1],[b.x+b.w,b.y+b.h,-1,-1]]){ ctx.moveTo(x+dx*L,y); ctx.lineTo(x,y); ctx.lineTo(x,y+dy*L); }
+  ctx.stroke(); ctx.lineWidth=1*dpr; ctx.strokeStyle=col+'88'; ctx.strokeRect(b.x,b.y,b.w,b.h);
+}
+function label(ctx,t,x,y,col,dpr){ ctx.font=`800 ${11*dpr}px system-ui`; const w=ctx.measureText(t).width+12*dpr; ctx.fillStyle=col; ctx.fillRect(x,y-16*dpr,w,18*dpr); ctx.fillStyle='#000'; ctx.fillText(t,x+6*dpr,y-3*dpr); }
+
+// ================================================================= calibration (real cameras)
+const CAL_UNITS = { pan: 120, tilt: 60 };
+function startCalibration(){
+  $('#drawer').classList.remove('open');
+  if (DEMO) return toast('Calibration is for real cameras — the demo is already calibrated');
+  if ((S.cams[S.activeId].zoom||0) > 0.05) toast('Tip: zoom fully out first for best results');
+  if (S.cams[S.activeId].tracking) api(S.activeId,'track',{on:false});
+  cal = { step:1, msg:'Calibrate 1/2 · Draw a small box around a distinctive, still object' };
+}
+function calStep(b){
+  const c = { x:b.x+b.w/2, y:b.y+b.h/2 };
+  if (cal.step===1){ cal.p1=c; cal.step=2; cal.msg='Moving camera…'; api(S.activeId,'nudge',{pan:CAL_UNITS.pan, tilt:CAL_UNITS.tilt}); setTimeout(()=>{ if(cal) cal.msg='Calibrate 2/2 · Draw a box around the SAME object again'; }, 1800); return; }
+  const z = S.cams[S.activeId].zoom||0, mag = 1+4*z, tH = Math.tan(85/2*Math.PI/180)/mag, tV = tH*9/16;
+  const panDeg = Math.atan(Math.abs(cal.p1.x - c.x)*2*tH)*180/Math.PI;
+  const tiltDeg = Math.atan(Math.abs(cal.p1.y - c.y)*2*tV)*180/Math.PI;
+  const out = {};
+  if (panDeg>0.3) out.panUnitsPerDegree = +(CAL_UNITS.pan/panDeg).toFixed(2);
+  if (tiltDeg>0.3) out.tiltUnitsPerDegree = +(CAL_UNITS.tilt/tiltDeg).toFixed(2);
+  api(S.activeId,'nudge',{pan:-CAL_UNITS.pan, tilt:-CAL_UNITS.tilt});
+  cal = null;
+  if (!out.panUnitsPerDegree && !out.tiltUnitsPerDegree) return toast('The object didn’t move — check VISCA connection');
+  api(S.activeId,'calibrate',out).then(r=> toast(`Calibrated ✓ pan ${r?.panUnitsPerDegree} · tilt ${r?.tiltUnitsPerDegree} units/°`));
+}
+
+// ================================================================= settings drawer
+const esc = v => String(v??'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let editCfg = null;
+const PALETTE = ['#ff5a36','#2fb8ff','#5ee07a','#ffcc33','#c77dff','#ff6fae','#4de1d2','#ff9f43','#a3e635'];
+function renderCamEditor(){
+  const el = $('#camEditor');
+  el.innerHTML = editCfg.cameras.map((c,i)=>`<div class="cf"><div class="cfh"><b>Camera ${i+1}</b><button data-rm="${i}">Remove</button></div>
+    <label>Name<input data-i="${i}" data-k="name" value="${esc(c.name)}"></label>
+    <label>IP address<input data-i="${i}" data-k="ip" inputmode="decimal" placeholder="e.g. 192.168.1.101" value="${esc(c.ip)}"></label>
+    <label>Video address (RTSP) – optional<input data-i="${i}" data-k="rtsp" placeholder="rtsp://…" value="${esc(c.rtsp||'')}"></label>
+    <label>Colour<input type="color" data-i="${i}" data-k="color" value="${esc(c.color)}"></label></div>`).join('')
+    + `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="addCam">+ Add camera</button><button id="saveCams" class="on">Save cameras</button></div>
+    <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mute)">Advanced settings (ports, OSC commands)</summary><textarea id="advJson" rows="16" spellcheck="false"></textarea><button id="saveAdv">Save advanced settings</button></details>`;
+  el.querySelectorAll('input[data-k]').forEach(inp => inp.oninput = () => { editCfg.cameras[+inp.dataset.i][inp.dataset.k] = inp.value.trim(); });
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { editCfg.cameras.splice(+b.dataset.rm,1); renderCamEditor(); });
+  $('#addCam').onclick = () => { const base = editCfg.cameras[editCfg.cameras.length-1] || {}; const n = editCfg.cameras.length; editCfg.cameras.push({...base, id:'cam'+Date.now(), name:'Camera '+(n+1), ip:'', rtsp:'', color:PALETTE[n%PALETTE.length]}); renderCamEditor(); };
+  $('#saveCams').onclick = () => { CamNative.saveConfig(JSON.stringify(editCfg)); toast('Cameras saved'); $('#drawer').classList.remove('open'); };
+  $('#advJson').value = JSON.stringify(editCfg, null, 2);
+  $('#saveAdv').onclick = () => { try{ editCfg = JSON.parse($('#advJson').value); CamNative.saveConfig(JSON.stringify(editCfg)); toast('Settings saved'); renderCamEditor(); }catch(e){ toast('That text has a mistake in it — not saved'); } };
+}
+function openDrawer(){
+  if (NATIVE){ editCfg = JSON.parse(CamNative.getConfig()); renderCamEditor(); $('#modeInfo').innerHTML = 'Your tablet talks to the cameras directly. Make sure it is on the <b>same Wi-Fi</b> as the cameras.'; $('#drawer').classList.add('open'); return; }
+  const host = DEMO ? 'http://YOUR-LAPTOP-IP:8080' : location.origin;
+  $('#modeInfo').innerHTML = DEMO ? 'You are running the <b>demo</b> with simulated cameras. To drive real Tail 2s, run the CamDeck bridge on a laptop on the same network as the cameras and open its address on this device.' : `Connected to bridge at <b>${location.host}</b>. Open this same address on any phone/tablet — they all stay in sync.`;
+  const rows = [
+    ['Select camera 2', '/api/select/2'], ['Next / previous camera', '/api/next   ·   /api/prev'],
+    ['Track ON (selected cam)', '/api/cam/active/track?on=1'], ['Track OFF', '/api/cam/active/track?on=0'], ['Toggle track', '/api/cam/active/track'],
+    ['Lock target', '/api/cam/active/lock?on=1'], ['Recall preset 3', '/api/cam/active/recall?n=3'],
+    ['Save preset 3', '/api/cam/active/save?n=3'], ['Zoom to 50%', '/api/cam/active/zoomTo?v=0.5'],
+    ['Home', '/api/cam/active/home'], ['Specific camera', `/api/cam/${cams[1]?.id||'cam2'}/recall?n=1`],
+    ['Raw VISCA', '/api/cam/active/visca?hex=8101040702FF'],
+  ];
+  $('#urls').innerHTML = rows.map(([a,b])=>`<tr><td>${a}</td><td><code>${host}${b.replace(/\s+·\s+/g,`</code><code>${host}`)}</code></td></tr>`).join('');
+  $('#drawer').classList.add('open');
+}
+
+// ================================================================= DEMO simulator (runs when no bridge is reachable)
+const Sim = (() => {
+  const W0 = 85;               // wide hfov
+  const people = [
+    {id:'a', x:-18, h:15, col:'#e85d75', vx:3.2, shirt:'#e85d75'},
+    {id:'b', x:6,   h:16.5, col:'#4aa3ff', vx:-2.1, shirt:'#3a7bd5'},
+    {id:'c', x:26,  h:14.2, col:'#f4b942', vx:1.4, shirt:'#d99a1e'},
+  ];
+  const FLOOR = -9;
+  const camsDef = [
+    {id:'cam1', name:'Wide',    color:'#ff5a36', pan:0,   tilt:0,  zoom:0,    off:0,   tint:0},
+    {id:'cam2', name:'Stage L', color:'#2fb8ff', pan:-10, tilt:-1, zoom:0.35, off:-14, tint:1},
+    {id:'cam3', name:'Stage R', color:'#5ee07a', pan:12,  tilt:-1, zoom:0.3,  off:14,  tint:2},
+  ];
+  const cs = camsDef.map(c=>({...c, vx:0, vy:0, zd:0, goto:null, tracking:false, lock:null, aiMode:1}));
+  const hfov = z => 2*Math.atan(Math.tan(W0/2*Math.PI/180)/(1+4*z))*180/Math.PI;
+  const vf = h => 2*Math.atan(Math.tan(h/2*Math.PI/180)*9/16)*180/Math.PI;
+  let last = 0;
+
+  function proj(c, ax, ay, W, H){ const h=hfov(c.zoom), v=vf(h); return [ (0.5+(ax+c.off-c.pan)/h)*W, (0.5-(ay-c.tilt)/v)*H, W/h ]; }
+  function personBox(c,p,W,H){ const [x1,y1,s]=proj(c,p.x,FLOOR+p.h,W,H); const [,y2]=proj(c,p.x,FLOOR,W,H); const w=p.h*0.34*s; return {x:x1-w/2,y:y1-p.h*0.04*s,w,h:y2-y1+p.h*0.04*s}; }
+
+  function draw(ctx,c,W,H,lite){
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0c0f1a'); g.addColorStop(1,'#141826'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // backdrop
+    const [bx1,by1]=proj(c,-80,26,W,H), [bx2,by2]=proj(c,80,FLOOR,W,H);
+    const bg=ctx.createLinearGradient(0,by1,0,by2); bg.addColorStop(0,['#1d1530','#10202e','#14251a'][c.tint]); bg.addColorStop(1,'#0d0f16'); ctx.fillStyle=bg; ctx.fillRect(bx1,by1,bx2-bx1,by2-by1);
+    // vertical light strips
+    for(let a=-75;a<=75;a+=10){ const [x,y]=proj(c,a,24,W,H), [,y2]=proj(c,a,FLOOR,W,H), s=W/hfov(c.zoom); ctx.fillStyle='#ffffff08'; ctx.fillRect(x-0.6*s,y,1.2*s,y2-y); }
+    // screen
+    const [sx1,sy1,s]=proj(c,-14,17,W,H), [sx2,sy2]=proj(c,14,1,W,H);
+    const sg=ctx.createLinearGradient(sx1,sy1,sx2,sy2); sg.addColorStop(0,'#2b3a8a'); sg.addColorStop(1,'#7a2f8f'); ctx.fillStyle=sg; ctx.fillRect(sx1,sy1,sx2-sx1,sy2-sy1);
+    ctx.fillStyle='#fff'; ctx.font=`800 ${3.2*s}px system-ui`; ctx.textAlign='center'; ctx.fillText('LIVE', (sx1+sx2)/2, (sy1+sy2)/2+1.1*s); ctx.textAlign='left';
+    // lights
+    for(let a=-60;a<=60;a+=15){ const [x,y,s2]=proj(c,a,23,W,H); const rg=ctx.createRadialGradient(x,y,0,x,y,4*s2); rg.addColorStop(0,'#fff8d0'); rg.addColorStop(.15,'#ffd98a88'); rg.addColorStop(1,'#ffd98a00'); ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,4*s2,0,7); ctx.fill(); }
+    // floor
+    const [,fy]=proj(c,0,FLOOR,W,H); const fg=ctx.createLinearGradient(0,fy,0,H); fg.addColorStop(0,'#2a2422'); fg.addColorStop(1,'#120f0e'); ctx.fillStyle=fg; ctx.fillRect(0,fy,W,H-fy);
+    // lectern
+    const [lx1,ly1]=proj(c,-34,FLOOR+7,W,H), [lx2,ly2]=proj(c,-28,FLOOR,W,H); ctx.fillStyle='#3b2c22'; ctx.fillRect(lx1,ly1,lx2-lx1,ly2-ly1);
+    // people (back to front by height ~ same)
+    for (const p of people){
+      const [x,yTop,s3]=proj(c,p.x,FLOOR+p.h,W,H), [,yF]=proj(c,p.x,FLOOR,W,H);
+      const hh=yF-yTop, headR=hh*0.085, bw=p.h*0.27*s3;
+      ctx.fillStyle='#1a1a1f'; ctx.fillRect(x-bw*0.32,yTop+hh*0.55,bw*0.26,hh*0.45); ctx.fillRect(x+bw*0.06,yTop+hh*0.55,bw*0.26,hh*0.45);
+      ctx.fillStyle=p.shirt; roundRect(ctx,x-bw/2,yTop+headR*2.1,bw,hh*0.42,bw*0.22); ctx.fill();
+      ctx.fillStyle='#e7b99a'; ctx.beginPath(); ctx.arc(x,yTop+headR,headR,0,7); ctx.fill();
+      ctx.fillStyle='#2a1c14'; ctx.beginPath(); ctx.arc(x,yTop+headR*0.8,headR*1.02,Math.PI,0); ctx.fill();
+    }
+    if (!lite){ const vg=ctx.createRadialGradient(W/2,H/2,H*0.4,W/2,H/2,W*0.75); vg.addColorStop(0,'#0000'); vg.addColorStop(1,'#0007'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }
+  }
+  function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+  function step(dt){
+    for (const p of people){ p.x+=p.vx*dt; if(p.x>40||p.x<-40){ p.vx*=-1; p.x=clamp(p.x,-40,40);} if(Math.random()<dt*0.25) p.vx=(Math.random()*2-1)*4; }
+    for (const c of cs){
+      const manual = Math.abs(c.vx)>0.01||Math.abs(c.vy)>0.01;
+      c.pan += Math.sign(c.vx)*Math.pow(Math.abs(c.vx),1.6)*55*dt; c.tilt += Math.sign(c.vy)*Math.pow(Math.abs(c.vy),1.6)*30*dt;
+      c.zoom = clamp(c.zoom + c.zd*0.45*dt, 0, 1);
+      if (c.goto){ const k=1-Math.exp(-5*dt); for (const key of ['pan','tilt','zoom']) if(c.goto[key]!==undefined) c[key]+=(c.goto[key]-c[key])*k;
+        if (Math.abs(c.goto.pan-c.pan)<0.1 && Math.abs(c.goto.tilt-c.tilt)<0.1) c.goto=null; }
+      if (c.tracking && !manual && !c.goto){
+        const t = c.lock ? people.find(p=>p.id===c.lock) : people.slice().sort((a,b)=>Math.abs(a.x+c.off-c.pan)-Math.abs(b.x+c.off-c.pan))[0];
+        if (t){ const head = c.aiMode===0 ? 0.62 : c.aiMode===2 ? 0.5 : 0.56; const k=1-Math.exp(-(c.aiMode===2?4:2.4)*dt);
+          c.pan += (t.x+c.off-c.pan)*k; c.tilt += (FLOOR+t.h*head - c.tilt)*k; c.autoTarget=t.id; }
+      }
+      c.pan=clamp(c.pan,-70,70); c.tilt=clamp(c.tilt,-25,25);
+    }
+  }
+  return {
+    cams: cs,
+    init(){},
+    state(){ const o={}; for(const c of cs) o[c.id]={online:true,tracking:c.tracking,lock:!!c.lock,aiMode:c.aiMode,zoom:c.zoom}; return o; },
+    frame(t){
+      const dt = Math.min(0.05,(t-last)/1000||0.016); last=t; step(dt);
+      const c = cs.find(x=>x.id===S.activeId); const cv=$('#sim'); const r=cv.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
+      if (cv.width!==Math.round(r.width*dpr)){ cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); }
+      draw(cv.getContext('2d'), c, cv.width, cv.height);
+      if ((this._n=(this._n||0)+1)%3===0) document.querySelectorAll('.tile canvas').forEach((tc,i)=>draw(tc.getContext('2d'), cs[i], tc.width, tc.height, true));
+    },
+    drawAI(ctx,W,H,dpr){
+      const c = cs.find(x=>x.id===S.activeId); if(!c.tracking) return;
+      const id = c.lock || c.autoTarget; const p = people.find(q=>q.id===id); if(!p) return;
+      const b = personBox(c,p,W,H);
+      ctx.strokeStyle = c.lock ? '#3ef08a' : '#ffffffaa'; ctx.lineWidth=2*dpr; ctx.setLineDash(c.lock?[]:[6*dpr,5*dpr]); ctx.strokeRect(b.x,b.y,b.w,b.h); ctx.setLineDash([]);
+      if (c.lock) label(ctx,'LOCKED',b.x,b.y-4*dpr,'#3ef08a',dpr);
+    },
+    act(id, action, p){
+      const c = cs.find(x=>x.id===id); if(!c) return;
+      switch(action){
+        case 'ptz': c.vx=p.pan; c.vy=p.tilt; c.goto=null; break;
+        case 'stop': c.vx=c.vy=0; break;
+        case 'zoom': c.zd=p.dir; break;
+        case 'zoomTo': c.goto=null; c.zoom=p.v; break;
+        case 'home': c.goto={pan:camsDef.find(d=>d.id===id).pan, tilt:0, zoom:0}; c.tracking=false; c.lock=null; break;
+        case 'recall': { const pr=(c.presets||{})[p.n]; if(pr){ c.goto={...pr}; c.tracking=false; c.lock=null; } else toast(`Preset ${p.n} is empty — hold to save`); break; }
+        case 'save': c.presets=c.presets||{}; c.presets[p.n]={pan:c.pan,tilt:c.tilt,zoom:c.zoom}; break;
+        case 'track': c.tracking = p.on===undefined ? !c.tracking : !!p.on; if(!c.tracking) c.lock=null; break;
+        case 'lock': { const on = p.on===undefined ? !c.lock : !!p.on; if(on){ c.tracking=true; const W=1600,H=900; let best=null,bd=1e9; for(const q of people){ const b=personBox(c,q,W,H); const d=Math.abs(b.x+b.w/2-W/2); if(d<bd){bd=d;best=q;} } c.lock=best&&best.id; } else c.lock=null; break; }
+        case 'aimode': c.aiMode=p.mode; break;
+        case 'box': {
+          const h=hfov(c.zoom), v=vf(h), cx=p.x+p.w/2, cy=p.y+p.h/2;
+          const g={pan:c.pan+(cx-0.5)*h, tilt:c.tilt-(cy-0.5)*v};
+          if (p.zoom){ const mag=1+4*c.zoom; const nm=clamp(mag*0.55/Math.max(p.w,p.h,0.02),1,5); g.zoom=(nm-1)/4; }
+          c.goto=g;
+          if (p.track){ const W=1600,H=900; let best=null,bo=0; for(const q of people){ const b=personBox(c,q,W,H); const ix=Math.max(0,Math.min(b.x+b.w,(p.x+p.w)*W)-Math.max(b.x,p.x*W)); const iy=Math.max(0,Math.min(b.y+b.h,(p.y+p.h)*H)-Math.max(b.y,p.y*H)); const o=ix*iy/(b.w*b.h); if(o>bo){bo=o;best=q;} }
+            if (best && bo>0.15){ setTimeout(()=>{ c.tracking=true; c.lock=best.id; }, 700); } else { setTimeout(()=>toast('No person in that box — framed it instead'), 300); } }
+          break; }
+      }
+      return {ok:true};
+    }
+  };
+})();
+
+let wake=null; async function keepAwake(){ try{ if('wakeLock' in navigator && document.visibilityState==='visible') wake=await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange', keepAwake); addEventListener('pointerdown', ()=>{ if(!wake) keepAwake(); }, {once:true});
+boot();
+</script>
+</body>
+</html>
