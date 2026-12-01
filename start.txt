@@ -1,0 +1,15 @@
+Starting: Intent { cmp=com.camdeck.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.camdeck.app/.MainActivity
+TotalTime: 2006
+WaitTime: 2032
+Complete
+Starting: Intent { cmp=com.camdeck.app/.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.camdeck.app/.MainActivity
+TotalTime: 0
+WaitTime: 34
+Complete

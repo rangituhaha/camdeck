@@ -1,0 +1,239 @@
+12-01 22:18:29.946 E/AsyncOperation( 1147): OperationException[Status{statusCode=No config packages for log source, or config package not registered, resolution=null}]
+12-01 22:18:30.223 W/dex2oat32( 2349): Compilation of void androidx.media3.exoplayer.offline.DownloadManager$InternalHandler.onDownloadTaskStopped(androidx.media3.exoplayer.offline.Download, java.lang.Exception) took 133.404ms
+12-01 22:18:30.310 E/BugleRcsEngine( 2932): [57] xdj.a: File not found.: java.io.FileNotFoundException: /data/user/0/com.google.android.apps.messaging/files/httpft_pending: open failed: ENOENT (No such file or directory)
+12-01 22:18:30.310 E/BugleRcsEngine( 2932): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-01 22:18:30.314 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@3969438
+12-01 22:18:30.315 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@4ac1377
+12-01 22:18:30.315 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@173a84d
+12-01 22:18:30.315 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@a447013
+12-01 22:18:30.315 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@75f7c49
+12-01 22:18:30.316 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@2fbfa6f
+12-01 22:18:30.316 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@a1a9405
+12-01 22:18:30.316 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@af7ce8b
+12-01 22:18:30.316 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@fb56b81
+12-01 22:18:30.316 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@192c867
+12-01 22:18:30.366 E/BugleNetwork( 2932): java.lang.IllegalArgumentException: normalizedPhoneNumber is empty
+12-01 22:18:30.479 E/BugleNetwork( 2932): java.lang.IllegalArgumentException: normalizedPhoneNumber is empty
+12-01 22:18:30.558 I/GAv4    ( 4161):   adb shell setprop log.tag.GAv4 DEBUG
+12-01 22:18:30.567 W/GH.CarClientManager( 4161): java.lang.RuntimeException: Current stack
+12-01 22:18:30.853 W/ModernMediaScanner( 1655): android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-01 22:18:32.030 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@7638467} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.030 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.031 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@815abd} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.031 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.031 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@f1a0003} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.031 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.032 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@16de5b9} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.032 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.032 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@732995f} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.032 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.032 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@3fe2475} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.032 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.032 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@5116c7b} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.032 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.032 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@f1992f1} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.032 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.032 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@6405557} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.032 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.032 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@6a36d2d} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.032 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.032 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@d0aeff3} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.032 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.033 E/ailw    ( 2932): RuntimeException while executing runnable aioi{aauk@f76af29} with executor MoreExecutors.directExecutor()
+12-01 22:18:32.033 E/ailw    ( 2932): java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-01 22:18:32.034 W/Conscrypt( 1377): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:32.046 W/anjv    ( 1147): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:32.078 E/GEL_DELAYED_EVENT_DEBUG( 4321): Failed delayed event dispatch, no dispatchers.
+12-01 22:18:32.130 W/YouTubeMusic( 3838): rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:32.130 W/YouTubeMusic( 3838): Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:32.201 V/installd(  424): DexInv: --- END '/data/app/~~f2xaCjVKlHH9p-_j3hVwfg==/com.camdeck.app-dL87h7nNvpLmDf-4SZityA==/base.apk' (success) ---
+12-01 22:18:32.252 W/Conscrypt( 1377): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:32.277 V/BackupManagerService(  498): [UserID:0] restoreAtInstall pkg=com.camdeck.app token=1 restoreSet=0
+12-01 22:18:32.580 E/BackupHelper(  736): java.io.FileNotFoundException: /data/user_de/0/com.google.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+12-01 22:18:32.580 E/BackupHelper(  736): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-01 22:18:32.718 W/Conscrypt( 1147): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:32.980 W/Conscrypt( 1147): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:33.010 W/ConnectionTracker( 3604): Exception thrown while unbinding
+12-01 22:18:33.010 W/ConnectionTracker( 3604): java.lang.IllegalArgumentException: Service not registered: lm@feccd4
+12-01 22:18:33.318 E/BugleRcsEngine( 2932): [153] xdj.a: File not found.: java.io.FileNotFoundException: /data/user/0/com.google.android.apps.messaging/files/httpft_pending: open failed: ENOENT (No such file or directory)
+12-01 22:18:33.318 E/BugleRcsEngine( 2932): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-01 22:18:33.531 D/ModelWriter(  920): java.lang.Exception
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@3969438
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@4ac1377
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@173a84d
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@a447013
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@75f7c49
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@2fbfa6f
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@a1a9405
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@af7ce8b
+12-01 22:18:33.547 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@fb56b81
+12-01 22:18:33.548 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@192c867
+12-01 22:18:33.568 W/YouTubeMusic( 3838): rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:33.568 W/YouTubeMusic( 3838): Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:33.648 E/PhenotypeFlagCommitter( 4252): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:33.818 I/MediaProvider( 1655): Invalidating LocalCallingIdentity cache for package com.camdeck.app. Reason: package android.intent.action.PACKAGE_ADDED
+12-01 22:18:33.818 I/GsaVoiceInteractionSrv( 1696): O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 (has extras) }
+12-01 22:18:33.824 D/AvrcpMediaPlayerList(  693): Name of package changed: com.camdeck.app
+12-01 22:18:33.830 E/BugleNetwork( 2932): java.lang.IllegalArgumentException: normalizedPhoneNumber is empty
+12-01 22:18:33.831 E/BugleNetwork( 2932): java.lang.IllegalArgumentException: normalizedPhoneNumber is empty
+12-01 22:18:34.068 W/anjv    ( 1147): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:34.150 W/Auth    ( 1147): java.io.IOException: Couldn't create ClientAuthInfo
+12-01 22:18:34.279 I/ActivityTaskManager(  498): START u0 {flg=0x10000000 cmp=com.camdeck.app/.MainActivity} from uid 2000
+12-01 22:18:34.428 I/ActivityManager(  498): Start proc 4552:com.camdeck.app/u0a167 for pre-top-activity {com.camdeck.app/com.camdeck.app.MainActivity}
+12-01 22:18:34.443 W/com.camdeck.ap( 4552): Unexpected CPU variant for X86 using defaults: x86_64
+12-01 22:18:34.566 W/Auth    ( 1147): java.io.IOException: Couldn't create ClientAuthInfo
+12-01 22:18:34.869 I/com.camdeck.ap( 4552): The ClassLoaderContext is a special shared library.
+12-01 22:18:34.876 I/com.camdeck.ap( 4552): The ClassLoaderContext is a special shared library.
+12-01 22:18:35.208 I/TetheringManager( 4552): registerTetheringEventCallback:com.camdeck.app
+12-01 22:18:35.265 I/ActivityManager(  498): Start proc 4653:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.camdeck.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-01 22:18:35.270 E/PhenotypeFlagCommitter( 4430): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:35.280 E/chromium( 4552): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.camdeck.app/cache/WebView/Crashpad: No such file or directory (2)
+12-01 22:18:35.372 D/ConnectivityService(  498): requestNetwork for uid/pid:10167/4552 NetworkRequest [ TRACK_DEFAULT id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.camdeck.app] ]
+12-01 22:18:35.372 D/UntrustedWifiNetworkFactory(  498): got request NetworkRequest [ TRACK_DEFAULT id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.camdeck.app] ] with score 60 and providerId 3
+12-01 22:18:35.372 D/WifiNetworkFactory(  498): got request NetworkRequest [ TRACK_DEFAULT id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.camdeck.app] ] with score 60 and providerId 3
+12-01 22:18:35.372 D/PhoneSwitcherNetworkRequstListener( 1055): got request NetworkRequest [ TRACK_DEFAULT id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.camdeck.app] ] with score 60 and providerId 3
+12-01 22:18:35.582 D/ConnectivityService(  498): requestNetwork for uid/pid:10167/4552 NetworkRequest [ REQUEST id=39, [ Transports: WIFI Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.camdeck.app] ]
+12-01 22:18:35.583 D/UntrustedWifiNetworkFactory(  498): got request NetworkRequest [ REQUEST id=39, [ Transports: WIFI Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.camdeck.app] ] with score 60 and providerId 3
+12-01 22:18:35.583 D/WifiNetworkFactory(  498): got request NetworkRequest [ REQUEST id=39, [ Transports: WIFI Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.camdeck.app] ] with score 60 and providerId 3
+12-01 22:18:35.583 D/PhoneSwitcherNetworkRequstListener( 1055): got request NetworkRequest [ REQUEST id=39, [ Transports: WIFI Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: com.camdeck.app] ] with score 60 and providerId 3
+12-01 22:18:36.740 I/ChromeSync( 1377): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-01 22:18:36.754 I/FontsPackageChangeOp( 1377): Package com.camdeck.app has no metadata
+12-01 22:18:36.759 I/ChromeSync( 1377): [Persistence,AffiliationManager] One of affiliation or grouping data for android://VhZw_F1OAdNFu0R6tYjr5NilRQJv2n-DOVeHPklNhtozrmmqAy3Rs2NwDprtFVX068XvBOs6gE_Q1rIxqA2T1w==@com.camdeck.app/ was not found. Marking affiliation data as stale...
+12-01 22:18:36.763 W/ConnectionTracker( 3838): Exception thrown while unbinding
+12-01 22:18:36.763 W/ConnectionTracker( 3838): java.lang.IllegalArgumentException: Service not registered: lbw@1b2042a
+12-01 22:18:36.783 W/GCM     ( 1147): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-01 22:18:36.788 W/GCM     ( 1147): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-01 22:18:36.868 W/YouTubeMusic( 3838): rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:36.868 W/YouTubeMusic( 3838): Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:37.206 E/PhenotypeFlagCommitter( 3285): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:37.214 W/GrowthKit( 3285): java.lang.NullPointerException: Unable to get GrowthKit Component from host app: com.google.android.calendar
+12-01 22:18:37.215 W/Notifications( 3285): java.lang.IllegalStateException: Unable to get ChimeComponent from host app. Did you mean for your application to extend GeneratedComponentManager or HasComponent or to use jcga.libraries.notifications.injection.Chime#set(ChimeComponent)?
+12-01 22:18:38.726 W/GLSUser ( 1147): java.io.IOException: Invalid scope
+12-01 22:18:38.856 W/YouTube ( 4321): abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:18:38.856 W/YouTube ( 4321): Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:18:38.921 W/MDM     ( 1377): java.lang.reflect.InvocationTargetException
+12-01 22:18:38.921 W/MDM     ( 1377): Caused by: java.lang.SecurityException: Neither user 10122 nor current process has android.permission.MANAGE_DEVICE_ADMINS.
+12-01 22:18:38.921 W/MDM     ( 1377): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2373)
+12-01 22:18:38.921 W/MDM     ( 1377): 	at android.os.Parcel.createException(Parcel.java:2357)
+12-01 22:18:38.921 W/MDM     ( 1377): 	at android.os.Parcel.readException(Parcel.java:2340)
+12-01 22:18:38.921 W/MDM     ( 1377): 	at android.os.Parcel.readException(Parcel.java:2282)
+12-01 22:18:38.921 W/MDM     ( 1377): Caused by: android.os.RemoteException: Remote stack trace:
+12-01 22:18:39.192 E/NearbyDiscovery( 1147): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:39.194 W/Conscrypt( 1147): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:39.438 E/PhenotypeFlagCommitter( 2932): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:39.512 E/PhenotypeFlagCommitter( 1377): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:39.767 W/Conscrypt( 1147): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:40.010 W/GLSUser ( 1147): [AppCertManager] IOException while requesting key: 
+12-01 22:18:40.010 W/GLSUser ( 1147): java.io.IOException: Invalid device key response.
+12-01 22:18:40.813 W/YouTube ( 4321): abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:18:40.813 W/YouTube ( 4321): Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:18:41.051 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/hotword.data: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/hotword.data
+12-01 22:18:41.251 W/YouTubeMusic( 3838): rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:41.251 W/YouTubeMusic( 3838): Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:41.840 D/ModelWriter(  920): java.lang.Exception
+12-01 22:18:42.188 W/Conscrypt( 1377): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:42.915 W/anjv    ( 1147): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:42.958 W/Conscrypt( 1377): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:43.777 W/YouTube ( 4321): abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:18:43.777 W/YouTube ( 4321): Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:18:43.875 W/Conscrypt( 1147): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:44.680 W/Conscrypt( 1147): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-01 22:18:44.856 W/PhenotypeToGsaConfigs( 2004): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-01 22:18:44.947 W/anjv    ( 1147): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:45.281 D/ArtManagerInternalImpl(  498): /data/misc/iorapd/com.camdeck.app/13/com.camdeck.app.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-01 22:18:45.294 I/ActivityTaskManager(  498): Displayed com.camdeck.app/.MainActivity: +2s6ms
+12-01 22:18:45.323 W/ConnectionTracker( 4321): Exception thrown while unbinding
+12-01 22:18:45.323 W/ConnectionTracker( 4321): java.lang.IllegalArgumentException: Service not registered: tel@15ce8de
+12-01 22:18:45.356 W/CorpusConfigHelper( 2004): android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-01 22:18:45.564 W/ModernMediaScanner( 1655): android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-01 22:18:45.882 I/iorapd  (  425): Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.camdeck.app/13/com.camdeck.app.MainActivity/raw_traces/1796163523033796013.perfetto_trace.pb
+12-01 22:18:46.929 E/GEL_DELAYED_EVENT_DEBUG( 4932): Failed delayed event dispatch, no dispatchers.
+12-01 22:18:46.969 E/AwarenessRouterSyncMgr( 4932): Exception while syncing fences
+12-01 22:18:46.969 E/AwarenessRouterSyncMgr( 4932): java.util.concurrent.ExecutionException: java.lang.IllegalStateException: Account associated with identity was null
+12-01 22:18:46.969 E/AwarenessRouterSyncMgr( 4932): Caused by: java.lang.IllegalStateException: Account associated with identity was null
+12-01 22:18:47.624 W/MDM     ( 1377): java.lang.reflect.InvocationTargetException
+12-01 22:18:47.624 W/MDM     ( 1377): Caused by: java.lang.SecurityException: Neither user 10122 nor current process has android.permission.MANAGE_DEVICE_ADMINS.
+12-01 22:18:47.624 W/MDM     ( 1377): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2373)
+12-01 22:18:47.624 W/MDM     ( 1377): 	at android.os.Parcel.createException(Parcel.java:2357)
+12-01 22:18:47.624 W/MDM     ( 1377): 	at android.os.Parcel.readException(Parcel.java:2340)
+12-01 22:18:47.624 W/MDM     ( 1377): 	at android.os.Parcel.readException(Parcel.java:2282)
+12-01 22:18:47.624 W/MDM     ( 1377): Caused by: android.os.RemoteException: Remote stack trace:
+12-01 22:18:49.400 D/StrictMode( 2004): 	at android.os.Parcel.readExceptionCode(Parcel.java:2318)
+12-01 22:18:49.400 D/StrictMode( 2004): 	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:139)
+12-01 22:18:49.648 W/YouTube ( 4321): abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:18:49.648 W/YouTube ( 4321): Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:18:49.930 W/ConnectionTracker( 4803): Exception thrown while unbinding
+12-01 22:18:49.930 W/ConnectionTracker( 4803): java.lang.IllegalArgumentException: Service not registered: lm@3115f2d
+12-01 22:18:50.039 E/AsyncOperation( 1147): OperationException[Status{statusCode=Empty (package not registered?) or malformed snapshot token: , resolution=null}]
+12-01 22:18:50.041 E/AsyncOperation( 1147): OperationException[Status{statusCode=Empty (package not registered?) or malformed snapshot token: , resolution=null}]
+12-01 22:18:50.045 E/AsyncOperation( 1147): OperationException[Status{statusCode=Empty (package not registered?) or malformed snapshot token: , resolution=null}]
+12-01 22:18:50.084 E/AsyncOperation( 1147): OperationException[Status{statusCode=Empty (package not registered?) or malformed snapshot token: , resolution=null}]
+12-01 22:18:50.587 E/AsyncOperation( 1147): OperationException[Status{statusCode=Empty (package not registered?) or malformed snapshot token: , resolution=null}]
+12-01 22:18:51.142 W/BroadcastQueue(  498): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-01 22:18:51.147 W/BroadcastQueue(  498): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-01 22:18:51.147 W/BroadcastQueue(  498): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-01 22:18:51.147 W/BroadcastQueue(  498): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-01 22:18:51.147 W/BroadcastQueue(  498): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-01 22:18:51.147 W/BroadcastQueue(  498): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.camdeck.app flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-01 22:18:51.643 E/NearbyDiscovery( 1147): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-01 22:18:53.934 W/YouTubeMusic( 4932): rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:53.934 W/YouTubeMusic( 4932): Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:54.070 W/ModernMediaScanner( 1655): android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-01 22:18:55.797 W/YouTubeMusic( 4932): rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:55.797 W/YouTubeMusic( 4932): Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:57.899 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@3969438
+12-01 22:18:57.899 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@4ac1377
+12-01 22:18:57.899 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@173a84d
+12-01 22:18:57.899 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@a447013
+12-01 22:18:57.900 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@75f7c49
+12-01 22:18:57.900 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@2fbfa6f
+12-01 22:18:57.900 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@a1a9405
+12-01 22:18:57.900 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@af7ce8b
+12-01 22:18:57.901 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@fb56b81
+12-01 22:18:57.901 W/RcsClientLib( 2932): java.lang.IllegalArgumentException: Service not registered: aeed@192c867
+12-01 22:18:58.261 W/ConnectionTracker( 4932): Exception thrown while unbinding
+12-01 22:18:58.261 W/ConnectionTracker( 4932): java.lang.IllegalArgumentException: Service not registered: lbw@c9faaf8
+12-01 22:18:58.593 W/GLSUser ( 1147): java.io.IOException: Invalid scope
+12-01 22:18:58.629 W/YouTubeMusic( 4932): rff: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:58.629 W/YouTubeMusic( 4932): Caused by: java.util.concurrent.ExecutionException: qjl: Precondition check failed.
+12-01 22:18:58.802 W/GLSUser ( 1147): [AppCertManager] IOException while requesting key: 
+12-01 22:18:58.802 W/GLSUser ( 1147): java.io.IOException: Invalid device key response.
+12-01 22:18:59.345 W/DynamiteModule( 5238): Local module descriptor class for com.google.android.gms.crash not found.
+12-01 22:18:59.394 I/DynamiteModule( 5238): Considering local module com.google.android.gms.crash:0 and remote module com.google.android.gms.crash:215
+12-01 22:18:59.395 I/DynamiteModule( 5238): Selected remote version of com.google.android.gms.crash, version >= 215
+12-01 22:18:59.487 W/DynamiteModule( 5238): Local module descriptor class for com.google.android.gms.crash not found.
+12-01 22:19:00.499 W/PhenotypeToGsaConfigs( 2004): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-01 22:19:00.678 I/GAv4    ( 5282):   adb shell setprop log.tag.GAv4 DEBUG
+12-01 22:19:00.982 W/CorpusConfigHelper( 2004): android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-01 22:19:01.390 W/DynamiteModule( 5400): Local module descriptor class for com.google.android.gms.crash not found.
+12-01 22:19:01.407 I/DynamiteModule( 5400): Considering local module com.google.android.gms.crash:0 and remote module com.google.android.gms.crash:215
+12-01 22:19:01.407 I/DynamiteModule( 5400): Selected remote version of com.google.android.gms.crash, version >= 215
+12-01 22:19:01.473 W/DynamiteModule( 5400): Local module descriptor class for com.google.android.gms.crash not found.
+12-01 22:19:02.387 W/YouTube ( 4321): abwi: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:19:02.387 W/YouTube ( 4321): Caused by: java.util.concurrent.ExecutionException: aacl: Precondition check failed.
+12-01 22:19:02.417 W/GrowthKit( 5436): java.lang.NullPointerException: Unable to get GrowthKit Component from host app: com.google.android.calendar
+12-01 22:19:02.419 W/Notifications( 5436): java.lang.IllegalStateException: Unable to get ChimeComponent from host app. Did you mean for your application to extend GeneratedComponentManager or HasComponent or to use jcga.libraries.notifications.injection.Chime#set(ChimeComponent)?
+12-01 22:19:02.770 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/params_expdate_c45e5b7.dat: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/params_expdate_c45e5b7.dat
+12-01 22:19:05.000 I/ActivityTaskManager(  498): START u0 {flg=0x10000000 cmp=com.camdeck.app/.MainActivity} from uid 2000
+12-01 22:19:06.835 W/GrowthKit( 5436): java.lang.NullPointerException: Unable to get GrowthKit Component from host app: com.google.android.calendar
+12-01 22:19:06.848 W/Notifications( 5436): java.lang.IllegalStateException: Unable to get ChimeComponent from host app. Did you mean for your application to extend GeneratedComponentManager or HasComponent or to use jcga.libraries.notifications.injection.Chime#set(ChimeComponent)?
+12-01 22:19:07.077 W/MediaProvider( 1655): java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-01 22:19:07.253 W/MediaProvider( 1655): java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-01 22:19:08.051 W/ModernMediaScanner( 1655): Failed to visit /system/media: java.nio.file.NoSuchFileException: /system/media
+12-01 22:19:08.053 W/ModernMediaScanner( 1655): Failed to visit /oem/media: java.nio.file.NoSuchFileException: /oem/media
+12-01 22:19:08.296 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/08202014-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/08202014-metadata.txt
+12-01 22:19:08.320 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/08202014-pins.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/08202014-pins.txt
+12-01 22:19:08.615 I/FirebaseCrash( 5400): Sending crashes
+12-01 22:19:08.668 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/11042026-sms-denylist-metadata.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/11042026-sms-denylist-metadata.txt
+12-01 22:19:08.749 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/11042026-sms-denylist.txt: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/11042026-sms-denylist.txt
+12-01 22:19:09.918 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/model.smfb.metadata: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/model.smfb.metadata
+12-01 22:19:10.217 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/model.smfb: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/model.smfb
+12-01 22:19:11.930 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/en.fb.metadata: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.fb.metadata
+12-01 22:19:11.954 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/en.fb: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.fb
+12-01 22:19:13.094 I/FirebaseCrash( 5238): Sending crashes
+12-01 22:19:14.238 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/en.model.metadata: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.model.metadata
+12-01 22:19:14.251 W/ModernMediaScanner( 1655): Failed to visit /data/data/com.android.providers.downloads/cache/en.model: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.model
+12-01 22:19:17.115 E/GEL_DELAYED_EVENT_DEBUG( 5593): Failed delayed event dispatch, no dispatchers.
+12-01 22:19:17.215 E/AwarenessRouterSyncMgr( 5593): Exception while syncing fences
+12-01 22:19:17.215 E/AwarenessRouterSyncMgr( 5593): java.util.concurrent.ExecutionException: java.lang.IllegalStateException: Account associated with identity was null
+12-01 22:19:17.215 E/AwarenessRouterSyncMgr( 5593): Caused by: java.lang.IllegalStateException: Account associated with identity was null
