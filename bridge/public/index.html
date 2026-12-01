@@ -107,6 +107,9 @@ input[type=range]{flex:1;accent-color:var(--accent);height:30px}
 html.native,html.native body{background:transparent}
 .native .stagewrap,.native .tile{background:transparent}
 .native #feed,.native #sim{display:none}
+.vstat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;background:#000c;border:1px solid #fff3;border-radius:12px;padding:10px 14px;font-size:13px;color:#dfe6ee;pointer-events:none;display:none;word-break:break-all}
+.vstat b{display:block;font-size:14px;margin-bottom:4px;color:#fff;word-break:normal}
+.tile .vs{position:absolute;left:8px;top:28px;font-size:10px;color:#ffcc33;display:none}
 .tile .onmain{position:absolute;inset:0;display:none;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#14171c;letter-spacing:.5px}
 .native .tile.sel .onmain{display:grid}
 .cf{background:#0b0d10;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
@@ -145,6 +148,7 @@ html.native,html.native body{background:transparent}
           <canvas id="sim"></canvas>
           <canvas id="overlay"></canvas>
           <div class="hud"><span class="pill cam" id="hudCam">CAM</span><span class="pill trk" id="hudTrk" style="display:none">● TRACKING</span><span class="pill demo" id="hudDemo" style="display:none">DEMO — simulated cameras</span></div>
+          <div class="vstat" id="vstat"></div>
           <div class="zoombar"><i id="zbFill"></i><b id="zbTxt"></b></div>
           <div class="hint" id="hint">Drag a box around someone to frame &amp; track them · tap to centre · pinch to zoom</div>
         </div>
@@ -202,6 +206,7 @@ const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const BASE = location.protocol.startsWith('http') ? '' : null;
 
 let DEMO = false, NATIVE = false;
+const VS = {};   // native video status per camera
 let cams = [];                 // [{id,name,color,preview}]
 let S = { activeId:null, cams:{} };
 let aiModes = [{id:0,label:'Headroom'},{id:1,label:'Standard'},{id:2,label:'Motion'}];
@@ -234,6 +239,7 @@ async function boot(){
     NATIVE = true; document.documentElement.classList.add('native');
     const j = JSON.parse(CamNative.getState());
     cams = j.cameras; S = {activeId:j.activeId, cams:j.cams}; aiModes = j.aiModes||aiModes;
+    window.camVideo = v => { VS[v.id] = v; render(); };
     window.camEvent = d => { if(d.cams) S.cams=d.cams; if(d.activeId) S.activeId=d.activeId; if(d.cameras){ cams=d.cameras; if(d.aiModes) aiModes=d.aiModes; buildUI(); } render(); };
     setConn(true); buildUI(); render(); loop();
     let crash = ''; try{ crash = CamNative.getCrash(); }catch(e){}
@@ -262,7 +268,7 @@ function buildUI(){
   const wrap = $('#cams'); wrap.innerHTML='';
   cams.forEach((c,i)=>{
     const b = document.createElement('button'); b.className='tile'; b.style.setProperty('--c',c.color); b.dataset.id=c.id;
-    b.innerHTML = `${NATIVE?'<span class="onmain">ON MAIN</span>': DEMO?'<canvas width="240" height="135"></canvas>': c.preview?`<img src="/api/cam/${c.id}/preview" alt="">`:'<canvas></canvas>'}
+    b.innerHTML = `${NATIVE?'<span class="onmain">ON MAIN</span><span class="vs"></span>': DEMO?'<canvas width="240" height="135"></canvas>': c.preview?`<img src="/api/cam/${c.id}/preview" alt="">`:'<canvas></canvas>'}
       <span class="num">${i+1}</span><span class="tk">TRK</span><div class="lbl"><span class="dot"></span>${c.name}</div>`;
     b.onclick = () => selectCam(c.id);
     wrap.appendChild(b);
@@ -305,6 +311,13 @@ function render(){
     t.querySelector('.tk').textContent = s.lock ? 'LOCK' : 'TRK';
     t.querySelector('.lbl .dot').classList.toggle('live', DEMO || !!s.online);
   });
+  if (NATIVE){
+    const v = VS[c.id], el = $('#vstat');
+    if (!v) { el.style.display=''; el.innerHTML='<b>Waiting for video…</b>Add this camera’s IP address in ⚙ settings.'; }
+    else if (v.status==='playing') el.style.display='none';
+    else { el.style.display=''; el.innerHTML = `<b>${v.status==='failed'?'No video yet':'Connecting to video…'}</b>${esc(v.detail)}`; }
+    document.querySelectorAll('.tile').forEach(t=>{ const vs=VS[t.dataset.id], e=t.querySelector('.vs'); if(e){ e.style.display = vs && vs.status!=='playing' ? 'block':'none'; e.textContent = vs && vs.status==='failed' ? 'no video' : 'connecting…'; } });
+  }
   $('#hudCam').textContent = `${cams.indexOf(c)+1} · ${c.name}`;
   $('#hudTrk').style.display = st.tracking ? '' : 'none';
   $('#hudTrk').textContent = st.lock ? '● TRACKING · LOCKED' : '● TRACKING';

@@ -17,44 +17,115 @@ import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import org.json.JSONArray
 import kotlin.math.roundToInt
 
-/** One low-latency RTSP player per camera. Each draws into a TextureView that sits underneath
- *  the (transparent) control screen, exactly where the web layer says the picture should be.
- *  Switching cameras just moves views around, so it is instant — no reconnecting. */
+/** One low-latency RTSP player per camera, drawn into a TextureView underneath the transparent
+ *  control screen. If the video address doesn't work it automatically tries the usual Tail 2
+ *  addresses (TCP and UDP) and reports which one works. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-class VideoManager(private val ctx: Context, private val layer: FrameLayout) {
-    private class Feed(val player: ExoPlayer, val view: TextureView, val url: String)
-    private val feeds = HashMap<String, Feed>()
+class VideoManager(
+    private val ctx: Context,
+    private val layer: FrameLayout,
+    private val onStatus: (camId: String, status: String, detail: String) -> Unit,
+    private val onWorkingUrl: (camId: String, url: String) -> Unit,
+    private val preferred: (camId: String) -> String?
+) {
+    private data class Attempt(val url: String, val tcp: Boolean)
     private val main = Handler(Looper.getMainLooper())
 
-    fun load(cams: Collection<CamCfg>) {
-        val wanted = cams.filter { it.rtsp.isNotEmpty() }.associateBy { it.id }
-        // drop feeds that were removed or changed
-        for (id in feeds.keys.toList()) {
-            val f = feeds[id]!!
-            if (wanted[id]?.rtsp != f.url) { f.player.release(); layer.removeView(f.view); feeds.remove(id) }
+    private inner class Feed(val camId: String, val key: String, val attempts: List<Attempt>, val view: TextureView) {
+        var player: ExoPlayer? = null
+        var idx = 0
+        var playing = false
+        var released = false
+        val timeout = Runnable { if (!playing && !released) next("no picture after 9 s") }
+
+        fun start() {
+            if (released || attempts.isEmpty()) return
+            val a = attempts[idx]
+            playing = false
+            onStatus(camId, "trying", "Looking for video… ${a.url} (${if (a.tcp) "TCP" else "UDP"}) · ${idx + 1}/${attempts.size}")
+            try { player?.release() } catch (_: Exception) { }
+            val p = ExoPlayer.Builder(ctx)
+                .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(300, 1500, 150, 150).build())
+                .build()
+            player = p
+            p.volume = 0f
+            p.setVideoTextureView(view)
+            val f = RtspMediaSource.Factory().setTimeoutMs(5000)
+            if (a.tcp) f.setForceUseRtpTcp(true)
+            p.setMediaSource(f.createMediaSource(MediaItem.fromUri(Uri.parse(a.url))))
+            p.addListener(object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) {
+                    if (player !== p) return
+                    val why = (error.cause?.message ?: error.errorCodeName).take(120)
+                    main.post { if (player === p) next(why) }
+                }
+                override fun onRenderedFirstFrame() {
+                    if (player !== p || playing) return
+                    playing = true; main.removeCallbacks(timeout)
+                    onStatus(camId, "playing", a.url)
+                    onWorkingUrl(camId, a.url)
+                }
+            })
+            p.playWhenReady = true
+            p.prepare()
+            main.removeCallbacks(timeout); main.postDelayed(timeout, 9000)
         }
-        for (c in wanted.values) if (c.id !in feeds) try { feeds[c.id] = create(c.rtsp) } catch (_: Exception) { }
+
+        fun next(why: String) {
+            if (released) return
+            idx++
+            if (idx >= attempts.size) {
+                idx = 0
+                onStatus(camId, "failed", "No video yet (last error: $why). Check RTSP Mode is ON in Obsbot Start → More → Output. Retrying…")
+                try { player?.release() } catch (_: Exception) { }
+                player = null
+                main.postDelayed({ if (!released) start() }, 6000)
+                return
+            }
+            start()
+        }
+
+        fun release() {
+            released = true; main.removeCallbacks(timeout)
+            try { player?.release() } catch (_: Exception) { }
+            player = null; layer.removeView(view)
+        }
     }
 
-    private fun create(url: String): Feed {
-        val view = TextureView(ctx)
-        view.visibility = View.INVISIBLE
-        layer.addView(view, FrameLayout.LayoutParams(16, 9))
-        val player = ExoPlayer.Builder(ctx)
-            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(300, 1500, 150, 150).build())
-            .build()
-        player.volume = 0f
-        player.setVideoTextureView(view)
-        val source = RtspMediaSource.Factory().setForceUseRtpTcp(true).setTimeoutMs(4000).createMediaSource(MediaItem.fromUri(Uri.parse(url)))
-        player.setMediaSource(source)
-        player.addListener(object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) {
-                main.postDelayed({ try { player.setMediaSource(source); player.prepare(); player.play() } catch (_: Exception) { } }, 3000)
-            }
-        })
-        player.playWhenReady = true
-        player.prepare()
-        return Feed(player, view, url)
+    private val feeds = HashMap<String, Feed>()
+
+    private fun attemptsFor(c: CamCfg): List<Attempt> {
+        val urls = LinkedHashSet<String>()
+        preferred(c.id)?.let { if (it.isNotBlank()) urls.add(it) }
+        val r = c.rtsp.trim()
+        if (r.startsWith("rtsp://", true)) urls.add(r) else if (r.isNotBlank()) urls.add("rtsp://" + r.removePrefix("//"))
+        if (c.ip.isNotBlank()) {
+            urls.add("rtsp://${c.ip}:8554/live")
+            urls.add("rtsp://${c.ip}/stream1")
+            urls.add("rtsp://${c.ip}:554/live")
+            urls.add("rtsp://${c.ip}:8554/stream1")
+            urls.add("rtsp://${c.ip}/live")
+        }
+        val out = ArrayList<Attempt>()
+        for (u in urls) { out.add(Attempt(u, true)); out.add(Attempt(u, false)) }
+        return out
+    }
+
+    fun load(cams: Collection<CamCfg>) {
+        val wanted = cams.filter { it.ip.isNotBlank() || it.rtsp.isNotBlank() }.associateBy { it.id }
+        for (id in feeds.keys.toList()) {
+            val f = feeds[id]!!
+            val c = wanted[id]
+            if (c == null || "${c.ip}|${c.rtsp}" != f.key) { f.release(); feeds.remove(id) }
+        }
+        for (c in wanted.values) if (c.id !in feeds) try {
+            val view = TextureView(ctx)
+            view.visibility = View.INVISIBLE
+            layer.addView(view, FrameLayout.LayoutParams(16, 9))
+            val f = Feed(c.id, "${c.ip}|${c.rtsp}", attemptsFor(c), view)
+            feeds[c.id] = f
+            f.start()
+        } catch (_: Exception) { }
     }
 
     /** rects come from the web layer in CSS pixels: [{id,x,y,w,h,cx,cy,cw,ch}] */
@@ -78,7 +149,7 @@ class VideoManager(private val ctx: Context, private val layer: FrameLayout) {
         for ((id, f) in feeds) if (id !in shown) f.view.visibility = View.INVISIBLE
     }
 
-    fun pause() { feeds.values.forEach { it.player.pause() } }
-    fun resume() { feeds.values.forEach { if (it.player.playbackState == Player.STATE_IDLE) it.player.prepare(); it.player.play() } }
-    fun releaseAll() { feeds.values.forEach { try { it.player.release() } catch (_: Exception) { }; layer.removeView(it.view) }; feeds.clear() }
+    fun pause() { feeds.values.forEach { it.player?.pause() } }
+    fun resume() { feeds.values.forEach { val p = it.player ?: return@forEach; if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() } }
+    fun releaseAll() { feeds.values.forEach { it.release() }; feeds.clear() }
 }

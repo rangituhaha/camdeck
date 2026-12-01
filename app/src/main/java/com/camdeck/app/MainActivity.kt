@@ -50,7 +50,9 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         installCrashCatcher()
         crashText = prefs.getString("lastCrash", "") ?: ""
-        if (crashText.isNotEmpty()) { prefs.edit().remove("lastCrash").apply(); prefs.edit().putBoolean("video", false).apply() }
+        if (!prefs.getBoolean("migrated_v5", false)) prefs.edit().putBoolean("video", true).putBoolean("migrated_v5", true).remove("lastCrash").apply()
+        crashText = prefs.getString("lastCrash", "") ?: ""
+        if (crashText.isNotEmpty()) { prefs.edit().remove("lastCrash").putBoolean("video", false).apply() }
         safeMode = !prefs.getBoolean("video", true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
@@ -68,7 +70,13 @@ class MainActivity : Activity() {
             emit = { s -> runOnUiThread { web.evaluateJavascript("window.camEvent&&window.camEvent($s)", null) } },
             persist = { cfg -> prefs.edit().putString("config", cfg.toString()).apply() }
         )
-        video = VideoManager(this, videoLayer)
+        video = VideoManager(this, videoLayer,
+            onStatus = { id, st, detail ->
+                val js = org.json.JSONObject().put("id", id).put("status", st).put("detail", detail).toString()
+                runOnUiThread { web.evaluateJavascript("window.camVideo&&window.camVideo($js)", null) }
+            },
+            onWorkingUrl = { id, url -> prefs.edit().putString("found_$id", url).apply() },
+            preferred = { id -> prefs.getString("found_$id", null) })
         ctl.load(loadConfig())
         if (!safeMode) video.load(ctl.cams.values)
 
