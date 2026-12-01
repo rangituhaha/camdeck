@@ -12,6 +12,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import org.json.JSONArray
@@ -28,7 +31,11 @@ class VideoManager(
     private val onWorkingUrl: (camId: String, url: String) -> Unit,
     private val preferred: (camId: String) -> String?
 ) {
-    private data class Attempt(val url: String, val tcp: Boolean, val vlcUa: Boolean = false)
+    private data class Attempt(val url: String, val tcp: Boolean, val vlcUa: Boolean = false, val soft: Boolean = false)
+    /** Prefer Android's own software decoders (slower but accept streams some hardware chips refuse). */
+    private val softFirst = MediaCodecSelector { mime, secure, tunneling ->
+        MediaCodecUtil.getDecoderInfos(mime, secure, tunneling).sortedBy { if (it.softwareOnly) 0 else 1 }
+    }
     private val VLC_UA = "LibVLC/3.0.20 (LIVE555 Streaming Media v2016.11.28)"
     private val main = Handler(Looper.getMainLooper())
 
@@ -46,7 +53,9 @@ class VideoManager(
             if (idx == 0 && !jumped) { onStatus(camId, "reset", ""); if (!probed) { probed = true; probe() } }
             onStatus(camId, "trying", "Looking for video… ${label(a)} · ${idx + 1}/${attempts.size}")
             try { player?.release() } catch (_: Exception) { }
-            val p = ExoPlayer.Builder(ctx)
+            val rf = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
+            if (a.soft) rf.setMediaCodecSelector(softFirst)
+            val p = ExoPlayer.Builder(ctx, rf)
                 .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(300, 1500, 150, 150).build())
                 .build()
             player = p
@@ -61,8 +70,16 @@ class VideoManager(
                     if (player !== p) return
                     var c: Throwable? = error.cause; var deepest: Throwable = error
                     while (c != null) { deepest = c; c = c.cause }
-                    val why = (error.errorCodeName + " · " + deepest.javaClass.simpleName + ": " + (deepest.message ?: "")).take(160)
-                    main.post { if (player === p) next(why) }
+                    val fmt = p.videoFormat?.let { " · ${it.sampleMimeType} ${it.width}x${it.height}" } ?: ""
+                    val why = (error.errorCodeName + " · " + deepest.javaClass.simpleName + ": " + (deepest.message ?: "") + fmt + (error.message?.let { " · $it" } ?: "")).take(220)
+                    val decode = error.errorCode in 4000..4999
+                    main.post {
+                        if (player !== p) return@post
+                        if (decode && !a.soft && attempts.none { it.url == a.url && it.soft }) {
+                            attempts.add(idx + 1, Attempt(a.url, a.tcp, a.vlcUa, true))
+                        }
+                        next(why)
+                    }
                 }
                 override fun onRenderedFirstFrame() {
                     if (player !== p || playing) return
@@ -145,7 +162,7 @@ class VideoManager(
 
     private val feeds = HashMap<String, Feed>()
     @Volatile private var foundByProbe: String? = null
-    private fun label(a: Attempt) = "${a.url.replace(Regex("//[^/@]+@"), "//login@")} (${if (a.tcp) "TCP" else "UDP"}${if (a.vlcUa) ", VLC-style" else ""})"
+    private fun label(a: Attempt) = "${a.url.replace(Regex("//[^/@]+@"), "//login@")} (${if (a.tcp) "TCP" else "UDP"}${if (a.vlcUa) ", VLC-style" else ""}${if (a.soft) ", software decoder" else ""})"
 
     private fun attemptsFor(c: CamCfg): List<Attempt> {
         val urls = LinkedHashSet<String>()
